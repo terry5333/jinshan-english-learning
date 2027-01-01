@@ -60,7 +60,7 @@ function App() {
   const studentExams = useCollection('exams', [['classIds', 'array-contains', className]], Boolean(className));
   const contentState = useCollection('content');
   const classesState = useCollection('classes');
-  const examSchedulesState = useCollection('examSchedules', className ? [['classId', '==', className]] : [], Boolean(className));
+  const examSchedulesState = useCollection('examSchedules');
   const activeExamSchedule = examSchedulesState.data.filter((item) => item.active).sort((a,b)=>(b.createdAt?.toMillis?.()||new Date(b.createdAt||0).getTime())-(a.createdAt?.toMillis?.()||new Date(a.createdAt||0).getTime()))[0];
   const staffClasses = [...new Set([...(staffProfile?.classIds || []), ...classesState.data.filter((item) => staffProfile?.uid && item.createdBy === staffProfile.uid).map((item) => item.classId || item.id)])];
   const staffExams = useCollection('exams', role === 'teacher' && staffClasses.length ? [['classIds', 'array-contains-any', staffClasses.slice(0, 30)]] : [], role === 'teacher' && staffClasses.length > 0);
