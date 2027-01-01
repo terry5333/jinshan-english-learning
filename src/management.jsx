@@ -6,6 +6,13 @@ import { createRecord, deleteRecord, setRecord, updateRecord, useCollection, use
 import './management.css';
 
 const labelFor = (item) => item.term || item.text || item.title || item.name || item.id;
+const maskStudentName = (value = '') => {
+  const letters = Array.from(String(value).trim());
+  if (!letters.length) return '';
+  if (letters.length === 1) return '*';
+  letters[Math.floor(letters.length / 2)] = '*';
+  return letters.join('');
+};
 const r2ReadCache = new Map();
 async function getR2ReadUrl(objectKey) {
   const cached = r2ReadCache.get(objectKey);
@@ -34,7 +41,7 @@ export function TeacherWorkspace({ onNewExam, onEditExam, notify, exams, content
   const periodSchedules = useCollection('examSchedules');
   const activeSchedule = periodSchedules.data.filter((item) => item.active).sort((a,b)=>(b.createdAt?.toMillis?.()||new Date(b.createdAt||0).getTime())-(a.createdAt?.toMillis?.()||new Date(a.createdAt||0).getTime()))[0];
   useEffect(() => { if (!selectedClass && allowed.length) setSelectedClass(allowed[0].classId || allowed[0].id); }, [allowed, selectedClass]);
-  useEffect(() => { if (!selectedClass || classStudents.loading) return; Promise.all(classStudents.data.map((student) => setRecord('studentSeats', student.id, { classId: student.classId, seat: String(student.seat).padStart(2, '0') }, true))).catch(() => {}); }, [classStudents.data, classStudents.loading, selectedClass]);
+  useEffect(() => { if (!selectedClass || classStudents.loading) return; Promise.all(classStudents.data.map((student) => setRecord('studentSeats', student.id, { classId: student.classId, seat: String(student.seat).padStart(2, '0'), maskedName: maskStudentName(student.name) }, true))).catch(() => {}); }, [classStudents.data, classStudents.loading, selectedClass]);
   useEffect(() => { if (!periodSchedules.loading && !selectedBankId) setSelectedBankId(activeSchedule?.id || 'legacy'); }, [activeSchedule?.id, periodSchedules.loading, selectedBankId]);
   const selectedSchedule = periodSchedules.data.find((item) => item.id === selectedBankId);
   const bankContent = selectedBankId === 'legacy' ? content.filter((item) => !item.scheduleId) : selectedBankId ? content.filter((item) => item.scheduleId === selectedBankId) : [];
@@ -71,7 +78,7 @@ export function TeacherWorkspace({ onNewExam, onEditExam, notify, exams, content
     const id = `${selectedClass}_${seat}`;
     if (classStudents.data.some((item) => Number(item.seat) === seatNumber || item.id === id)) { notify(`${seatNumber} 號已經有學生`); return; }
     try {
-      await Promise.all([setRecord('students', id, { classId: selectedClass, seat, name: studentName.trim(), createdAt: new Date() }), setRecord('studentSeats', id, { classId: selectedClass, seat })]);
+      await Promise.all([setRecord('students', id, { classId: selectedClass, seat, name: studentName.trim(), createdAt: new Date() }), setRecord('studentSeats', id, { classId: selectedClass, seat, maskedName: maskStudentName(studentName) })]);
       setStudentName(''); setStudentSeat(''); notify(`${studentName.trim()} 已加入 ${selectedClass} 班`);
     } catch (error) { notify(error.message || '新增學生失敗'); }
   };
@@ -137,11 +144,11 @@ export function AdminWorkspace({notify,users,students,content,media,classes}) {
   const adminBankContent=contentBankId==='legacy'?content.filter((item)=>!item.scheduleId):contentBankId?content.filter((item)=>item.scheduleId===contentBankId):[];
   const sortedContentBanks=[...contentBanks.data].sort((a,b)=>(b.createdAt?.toMillis?.()||new Date(b.createdAt||0).getTime())-(a.createdAt?.toMillis?.()||new Date(a.createdAt||0).getTime()));
   useEffect(()=>{if(!contentBanks.loading&&!contentBankId)setContentBankId(activeContentBank?.id||'legacy')},[activeContentBank?.id,contentBanks.loading,contentBankId]);
-  useEffect(()=>{if(!students.length)return;Promise.all(students.map((student)=>setRecord('studentSeats',student.id,{classId:student.classId,seat:String(student.seat).padStart(2,'0')},true))).catch(()=>{})},[students]);
+  useEffect(()=>{if(!students.length)return;Promise.all(students.map((student)=>setRecord('studentSeats',student.id,{classId:student.classId,seat:String(student.seat).padStart(2,'0'),maskedName:maskStudentName(student.name)},true))).catch(()=>{})},[students]);
   const adminNewContent=(type)=>setEditor({type,scheduleId:contentBankId==='legacy'?'':contentBankId});
   const enrolled=students.filter((student)=>!selectedClass||student.classId===selectedClass);
   const addClass=async(e)=>{e.preventDefault();const id=classDraft.trim();if(!id)return;try{await setRecord('classes',id,{classId:id,title:classTitle.trim()||`${id} 班`,createdAt:new Date()});notify(`${id} 班已建立`);setClassDraft('');setClassTitle('')}catch(error){notify(error.message)}};
-  const importStudents=async(e)=>{e.preventDefault();if(!selectedClass){notify('請先選班級');return}const rows=csv.split(/\r?\n/).map((line)=>line.trim()).filter(Boolean);const records=rows.map((line)=>line.split(/[\t,，]/).map((cell)=>cell.trim())).filter((cells)=>/^\d+$/.test(cells[0]||'')).map(([seat,name])=>({classId:selectedClass,seat:String(Number(seat)).padStart(2,'0'),name:name||`${seat} 號學生`}));if(!records.length){notify('請貼上座號,姓名 格式，例如 1,王小明');return}try{await Promise.all(records.flatMap((student)=>{const id=selectedClass+'_'+student.seat;return [setRecord('students',id,student,true),setRecord('studentSeats',id,{classId:selectedClass,seat:student.seat})]}));notify(`已匯入 ${records.length} 位學生`);setCsv('')}catch(error){notify(error.message||'學生匯入失敗')}};
+  const importStudents=async(e)=>{e.preventDefault();if(!selectedClass){notify('請先選班級');return}const rows=csv.split(/\r?\n/).map((line)=>line.trim()).filter(Boolean);const records=rows.map((line)=>line.split(/[\t,，]/).map((cell)=>cell.trim())).filter((cells)=>/^\d+$/.test(cells[0]||'')).map(([seat,name])=>({classId:selectedClass,seat:String(Number(seat)).padStart(2,'0'),name:name||`${seat} 號學生`}));if(!records.length){notify('請貼上座號,姓名 格式，例如 1,王小明');return}try{await Promise.all(records.flatMap((student)=>{const id=selectedClass+'_'+student.seat;return [setRecord('students',id,student,true),setRecord('studentSeats',id,{classId:selectedClass,seat:student.seat,maskedName:maskStudentName(student.name)})]}));notify(`已匯入 ${records.length} 位學生`);setCsv('')}catch(error){notify(error.message||'學生匯入失敗')}};
   const invite=async(e)=>{e.preventDefault();const email=inviteEmail.trim().toLowerCase();if(!email.includes('@'))return;try{await setRecord('staffInvites',email,{email,role:inviteRole,classIds:inviteRole==='admin'?[]:inviteClasses,createdAt:new Date()});notify(`已新增 ${email} 的 ${inviteRole==='admin'?'管理員':'教師'} 邀請`);setInviteEmail('');setInviteClasses([])}catch(error){notify(error.message||'新增邀請失敗')}};
   return <><PageHeading eyebrow="ADMIN CONSOLE" title="管理員平台" desc="管理班級名單、英文老師帳號、學習教材和音檔資源。"/><div className="admin-tabs">{[['classes','班級與學生'],['staff','英文老師帳號'],['content','教材內容'],['storage','音檔資源']].map(([key,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
     {tab==='classes'&&<div className="admin-two-col"><section className="panel"><h3>新增班級</h3><form className="stack-form" onSubmit={addClass}><input className="input" required value={classDraft} onChange={(e)=>setClassDraft(e.target.value)} placeholder="班級代碼，例如 101"/><input className="input" value={classTitle} onChange={(e)=>setClassTitle(e.target.value)} placeholder="顯示名稱，例如 101 班"/><button className="primary-btn"><Plus size={15}/>建立班級</button></form><div className="data-rows">{classes.map((item)=><div className="manage-row" key={item.id}><div className="manage-title"><b>{item.title||`${item.classId||item.id} 班`}</b><span>班級代碼：{item.classId||item.id}</span></div><button className="icon-button" title="刪除班級" onClick={async()=>{if(confirm('刪除班級？學生和考試資料不會一起刪除。')){await deleteRecord('classes',item.id);notify('班級已刪除')}}}><Trash2 size={15}/></button></div>)}</div></section>
