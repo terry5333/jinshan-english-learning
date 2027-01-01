@@ -138,7 +138,7 @@ function TeacherOralControl({classes,content}) {
   const session=useDocument('oralSessions',sessionId,Boolean(sessionId)).data;
   const sessionResults=useCollection('oralResults',session&&sessionId?[['sessionId','==',sessionId]]:[],mode==='start'&&Boolean(session&&sessionId));
   useEffect(()=>{if(session?.tabletConnected)setShowQr(false)},[session?.tabletConnected]);
-  const wordPool=content.filter((item)=>item.type==='word'&&/[A-Za-z]/.test(item.term||'')&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(item.term||''));
+  const wordPool=content.filter((item)=>item.type==='word'&&typeof item.term==='string'&&/[A-Za-z]/.test(item.term)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(item.term));
   const availableWords=wordPool.filter((item)=>!(session?.wordItems||[]).some((chosen)=>chosen.id===item.id));
   const visibleWords=availableWords.filter((item)=>item.term.toLowerCase().includes(wordSearch.trim().toLowerCase()));
   const className=(item)=>item.title||`${item.classId||item.id} 班`;
@@ -197,7 +197,7 @@ export function VocabPractice({items,title,onClose}) {
 }
 
 export function WordGamePage({content}) {
-  const words=content.filter((item)=>item.type==='word'&&/[A-Za-z]/.test(item.term||'')&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(item.term||''));const [round,setRound]=useState([]);const [index,setIndex]=useState(0);const [picked,setPicked]=useState('');const [score,setScore]=useState(0);
+  const words=content.filter((item)=>item.type==='word'&&typeof item.term==='string'&&/[A-Za-z]/.test(item.term)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(item.term));const [round,setRound]=useState([]);const [index,setIndex]=useState(0);const [picked,setPicked]=useState('');const [score,setScore]=useState(0);
   const start=()=>{setRound([...words].sort(()=>Math.random()-.5).slice(0,Math.min(10,words.length)));setIndex(0);setPicked('');setScore(0)};
   const current=round[index];const choices=useMemo(()=>current?[current,...words.filter((item)=>item.id!==current.id).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5):[],[current]);const scrambled=useMemo(()=>{if(!current)return'';const letters=[...current.term];const mixed=[...letters].sort(()=>Math.random()-.5).join('');return mixed===current.term&&letters.length>1?[...letters].reverse().join(''):mixed},[current]);
   const answer=(id)=>{if(picked)return;setPicked(id);if(id===current.id)setScore((n)=>n+1)};
@@ -211,9 +211,9 @@ function AudioPlay({audioKeys}) {
 }
 
 function AudioTrack({objectKey,index,total}) {
-  const audioRef=useRef(null);const [url,setUrl]=useState('');const [busy,setBusy]=useState(false);const [playing,setPlaying]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);const [error,setError]=useState('');
+  const audioRef=useRef(null);const [busy,setBusy]=useState(false);const [playing,setPlaying]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);const [error,setError]=useState('');
   const timeLabel=(value)=>`${Math.floor(value/60)}:${String(Math.floor(value%60)).padStart(2,'0')}`;
-  const toggle=async()=>{setError('');try{let nextUrl=url;if(!nextUrl){setBusy(true);nextUrl=await getR2ReadUrl(objectKey);setUrl(nextUrl)}const audio=audioRef.current;if(!audio)throw new Error('播放器尚未準備好');if(audio.paused){if(nextUrl&&!audio.src)audio.src=nextUrl;if(audio.ended)audio.currentTime=0;await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch(err){setError(err.message||'音檔無法播放')}finally{setBusy(false)}};
+  const toggle=async()=>{setError('');const audio=audioRef.current;try{if(!audio)throw new Error('播放器尚未準備好');if(!audio.paused){audio.pause();setPlaying(false);return}setBusy(true);const nextUrl=await getR2ReadUrl(objectKey);if(audio.src!==nextUrl)audio.src=nextUrl;if(audio.ended)audio.currentTime=0;await audio.play();setPlaying(true)}catch(err){setError(err.message||'音檔無法播放')}finally{setBusy(false)}};
   return <div className="inline-audio-player"><audio ref={audioRef} preload="none" onTimeUpdate={(event)=>setCurrentTime(event.currentTarget.currentTime)} onLoadedMetadata={(event)=>setDuration(event.currentTarget.duration||0)} onEnded={()=>{setPlaying(false);setCurrentTime(0)}}/>{total>1&&<span className="inline-audio-label">範例 {index+1}</span>}<button type="button" className="inline-audio-toggle" aria-label={playing?'暫停音檔':'播放音檔'} title={playing?'暫停':'播放'} onClick={toggle} disabled={busy}>{busy?'…':playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}</button><span className="inline-audio-clock">{timeLabel(currentTime)}</span><input className="inline-audio-range" type="range" min="0" max={duration||1} step="0.1" value={Math.min(currentTime,duration||1)} aria-label="音檔進度" onChange={(event)=>{const value=Number(event.target.value);setCurrentTime(value);if(audioRef.current)audioRef.current.currentTime=value}}/><span className="inline-audio-clock">{duration?timeLabel(duration):'--:--'}</span>{error&&<small className="inline-audio-error">{error}</small>}</div>;
 }
 
