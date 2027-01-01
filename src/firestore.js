@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase.js';
 
 export function useCollection(name, filters = [], enabled = true) {
@@ -20,6 +20,19 @@ export function useCollection(name, filters = [], enabled = true) {
   return state;
 }
 
+export function useDocument(name, id, enabled = true) {
+  const [state, setState] = useState({ data: null, loading: enabled, error: null });
+  useEffect(() => {
+    if (!enabled || !id) { setState({ data: null, loading: false, error: null }); return; }
+    if (!db) { setState({ data: null, loading: false, error: new Error('Firebase 尚未設定') }); return; }
+    setState({ data: null, loading: true, error: null });
+    return onSnapshot(doc(db, name, id), (snapshot) => {
+      setState({ data: snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null, loading: false, error: null });
+    }, (error) => setState({ data: null, loading: false, error }));
+  }, [name, id, enabled]);
+  return state;
+}
+
 export async function createRecord(name, values) {
   if (!db) throw new Error('Firebase 尚未設定');
   return addDoc(collection(db, name), values);
@@ -27,6 +40,10 @@ export async function createRecord(name, values) {
 export async function updateRecord(name, id, values) {
   if (!db) throw new Error('Firebase 尚未設定');
   return updateDoc(doc(db, name, id), values);
+}
+export async function setRecord(name, id, values, merge = false) {
+  if (!db) throw new Error('Firebase 尚未設定');
+  return setDoc(doc(db, name, id), values, { merge });
 }
 export async function deleteRecord(name, id) {
   if (!db) throw new Error('Firebase 尚未設定');

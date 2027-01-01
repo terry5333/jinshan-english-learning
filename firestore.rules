@@ -2,32 +2,46 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function isAdmin() { return signedIn() && profile().role == 'admin'; }
-    function isTeacher() { return signedIn() && profile().role in ['teacher', 'admin']; }
-    function teaches(classId) { return isTeacher() && (profile().role == 'admin' || classId in profile().classIds); }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function invitePath(email) { return /databases/$(database)/documents/staffInvites/$(email); }
+    function profile() { return get(userPath(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && exists(userPath(request.auth.uid)) && profile().role == 'admin'; }
+    function isTeacher() { return signedIn() && exists(userPath(request.auth.uid)) && profile().role in ['teacher', 'admin']; }
+    function allowedClasses(classIds) { return isAdmin() || (isTeacher() && classIds.hasOnly(profile().classIds)); }
 
-    match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // Bootstrap staff profiles from a trusted admin/server process, never from the client.
+    match /staffInvites/{email} {
+      allow get: if isAdmin() || (signedIn() && request.auth.token.email == resource.data.email);
+      allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        signedIn() && request.auth.uid == uid &&
+        request.auth.token.email == request.resource.data.email &&
+        exists(invitePath(request.auth.token.email)) &&
+        request.resource.data.role == get(invitePath(request.auth.token.email)).data.role &&
+        request.resource.data.classIds == get(invitePath(request.auth.token.email)).data.classIds
+      );
+      allow update, delete: if isAdmin();
     }
     match /classes/{classId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
       match /students/{studentId} {
-        allow read: if signedIn() && (profile().role == 'admin' || classId in profile().classIds || request.auth.uid == studentId);
+        allow read: if signedIn() && (isAdmin() || classId in profile().classIds || request.auth.uid == studentId);
         allow write: if isAdmin();
       }
     }
     match /students/{studentId} {
-      allow read: if isTeacher() && (profile().role == 'admin' || resource.data.classId in profile().classIds);
+      allow read: if isTeacher() && (isAdmin() || resource.data.classId in profile().classIds);
       allow create, update, delete: if isAdmin();
     }
     match /exams/{examId} {
-      // Exam schedules are student-facing and contain no private student records.
       allow read: if true;
-      allow create, update, delete: if isTeacher() && request.resource.data.classIds.hasOnly(profile().classIds);
+      allow create, update: if isTeacher() && allowedClasses(request.resource.data.classIds);
+      allow delete: if isTeacher() && allowedClasses(resource.data.classIds);
     }
     match /content/{contentId} {
       allow read: if true;
@@ -42,11 +56,13 @@ service cloud.firestore {
       allow write: if isTeacher();
     }
     match /oralSessions/{sessionId} {
-      allow read: if signedIn();
+      // QR session IDs are unguessable capabilities; only get is public and documents contain no account credentials.
+      allow get: if true;
+      allow list: if isTeacher();
       allow create, update, delete: if isTeacher();
     }
     match /oralResults/{resultId} {
-      allow read: if signedIn() && (isTeacher() || resource.data.studentUid == request.auth.uid);
+      allow read: if isTeacher() || (signedIn() && resource.data.studentUid == request.auth.uid);
       allow create, update: if isTeacher();
       allow delete: if isAdmin();
     }

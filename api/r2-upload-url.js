@@ -3,7 +3,7 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-const allowedTypes = new Set(['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm']);
+const allowedTypes = new Set(['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm', 'application/pdf']);
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
 
 export default async function handler(req, res) {
@@ -31,10 +31,11 @@ export default async function handler(req, res) {
     if (!['teacher', 'admin'].includes(role)) return res.status(403).json({ error: 'Staff permission required' });
 
     const { filename, contentType, category } = req.body || {};
-    if (!allowedTypes.has(contentType)) return res.status(400).json({ error: 'Unsupported audio type' });
-    if (!['word', 'sentence', 'question'].includes(category)) return res.status(400).json({ error: 'Unsupported audio category' });
+    if (!allowedTypes.has(contentType)) return res.status(400).json({ error: 'Unsupported file type' });
+    if (contentType === 'application/pdf' && category !== 'grammar') return res.status(400).json({ error: 'PDF files are only allowed for grammar materials' });
+    if (contentType !== 'application/pdf' && !['word', 'sentence', 'question'].includes(category)) return res.status(400).json({ error: 'Unsupported audio category' });
     const safeName = String(filename || 'audio').normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(-90) || 'audio';
-    const objectKey = `speaking/${category}/${payload.sub}/${randomUUID()}-${safeName}`;
+    const objectKey = `${category === 'grammar' ? 'resources' : 'speaking'}/${category}/${payload.sub}/${randomUUID()}-${safeName}`;
     const s3 = new S3Client({
       region: 'auto',
       endpoint: R2_ENDPOINT,

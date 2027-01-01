@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { addDoc, collection, doc, getDoc, getFirestore, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getFirestore, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -31,7 +31,16 @@ export async function getUserProfile(uid) {
   const snapshot = await getDoc(doc(db, 'users', uid));
   return snapshot.exists() ? snapshot.data() : null;
 }
-export async function uploadSpeakingAudio(file, category, itemLabel) {
+export async function claimStaffInvite(user) {
+  if (!db || !user?.email) return null;
+  const snapshot = await getDoc(doc(db, 'staffInvites', user.email.toLowerCase()));
+  if (!snapshot.exists()) return null;
+  const invite = snapshot.data();
+  const profile = { role: invite.role, classIds: invite.classIds || [], email: user.email.toLowerCase(), displayName: user.displayName || user.email, createdAt: serverTimestamp() };
+  await setDoc(doc(db, 'users', user.uid), profile);
+  return profile;
+}
+export async function uploadR2File(file, category, itemLabel) {
   if (!auth?.currentUser) throw new Error('請先以教師或管理員 Google 帳號登入。');
   const token = await auth.currentUser.getIdToken();
   const response = await fetch('/api/r2-upload-url', {
@@ -49,3 +58,4 @@ export async function uploadSpeakingAudio(file, category, itemLabel) {
   });
   return result.objectKey;
 }
+export const uploadSpeakingAudio = (file, category, itemLabel) => uploadR2File(file, category, itemLabel);

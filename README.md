@@ -2,7 +2,7 @@
 
 React + Vite 的金山高中英語學習網，包含學生學習區、教師工作台、管理員介面與口試流程。
 
-Production: https://eng.terry0215.com (DNS 設定完成後可用)
+Production: https://eng.terry0215.com
 
 ## 本機執行
 
@@ -16,26 +16,29 @@ npm run dev
 ## Firebase、Google 登入與自訂網域
 
 1. Firebase 專案 `eng-cshs` 已接入，Firestore Native database 已建立，`firestore.rules` 已部署。
-2. Firebase Authentication 使用 Google provider。需在 Firebase Console 的授權網域加入 `eng.terry0215.com`，才能從自訂網域使用 Google 登入。
+2. Firebase Authentication 使用 Google provider。已將 `eng.terry0215.com` 加入授權網域。
 3. Firebase Web App 設定存於本機 `.env.local` 及 Vercel 環境變數；不要提交 `.env.local`。
-4. 使用受信任管理程序建立 `users/{uid}` profile，欄位包含 `role: "teacher" | "admin"` 與 `classIds`。學生資料放在 `students` 集合，欄位包含 `classId`、`seat`、`name`。
-5. Firestore 集合：`users`、`classes`、`students`、`exams`、`content`、`media`、`rankings`、`oralResults`。新專案集合目前沒有學校名單與教材資料，需要由管理端或 Firestore 匯入正式內容。
+4. 初始管理員邀請已建立給 `terrylie0215@gmail.com`，教師邀請已建立給 `11405@cshs.ntpc.edu.tw`。兩個帳號首次以 Google 登入時會自動建立角色 profile；教師初始沒有授課班級，可由管理員指派。
+5. 班級、學生名單和教材目前由管理端建立，學生資料欄位包含 `classId`、`seat`、`name`。Firestore 集合包含 `users`、`staffInvites`、`classes`、`students`、`exams`、`content`、`media`、`rankings`、`oralSessions`、`oralResults`。
 
-`src/firebase.js` 使用 `.env.local` 初始化 Firebase，教師與管理員入口以 Google popup 登入，並讀取 `users/{uid}` profile 確認角色。頁面內容使用 Firestore 即時讀取；教師可新增考試及上傳口說音檔，口試成績會寫入 `oralResults`。Firestore 目前沒有已提供的正式班級名單、單字、文法 PDF 或考試資料，因此相關畫面會呈現空狀態。
+`src/firebase.js` 使用 `.env.local` 初始化 Firebase。教師與管理員以 Google popup 登入，角色由 `users/{uid}` profile 控制；新教師由管理員建立 email 邀請。學生從班級與座號入口進入。空集合會呈現空狀態，正式班級名單、考試與教材需由管理端新增。
 
 ## Cloudflare R2 音檔
 
-R2 金鑰只能放在 Vercel server-side 環境變數，不可放進 `VITE_` 前綴變數或瀏覽器程式。R2 account ID、endpoint、bucket `eng` 和兩個存取金鑰已加至 Vercel Production 與 Preview。口說題庫音檔上傳會先驗 Firebase ID token 與 `users/{uid}` 的 teacher/admin profile，再簽發 5 分鐘有效的 presigned PUT URL，最後把 object key 存進 Firestore `media` 集合。
+R2 金鑰只放在 Vercel server-side 環境變數，不可放進 `VITE_` 變數或瀏覽器程式。口說音檔和文法 PDF 上傳會先驗 Firebase ID token 與 `users/{uid}` 的 teacher/admin profile，再簽發 5 分鐘有效的 presigned PUT URL。檔案 key 存在 Firestore `content`，中繼資料寫入 `media`；播放或開啟教材時由 `/api/r2-read-url` 簽發 5 分鐘 GET URL。
 
-第一次啟用上傳前，請在 R2 bucket `eng` 設定 CORS，允許網站來源 `https://eng.terry0215.com`，方法 `PUT`，headers `Content-Type`。本機測試可另外允許 `http://localhost:5173`。
+在 R2 bucket `eng` 設定 CORS，允許網站來源 `https://eng.terry0215.com`，方法 `GET`、`PUT`，headers `Content-Type`。本機測試可另外允許 `http://localhost:5173`。
 
 ## Vercel 部署
 
-正式環境部署於 Vercel，Production URL 為 `https://eng.terry0215.com`。Vercel 專案已綁定該自訂網域；Cloudflare DNS 尚需新增 `CNAME`：名稱 `eng`，目標 `d596057d589692da.vercel-dns-017.com`，並關閉 Proxy（DNS only）。完成後於 Firebase Authentication 授權網域加入 `eng.terry0215.com`。`vercel.json` 已設定 SPA 路由 fallback。
+正式環境部署於 Vercel，Production URL 為 `https://eng.terry0215.com`。Cloudflare DNS、Vercel 網域驗證與 Firebase Auth 授權網域均已設定。`vercel.json` 已設定 SPA 路由 fallback，`/oral/{sessionId}` 會載入平板口試頁面。
 
-## 目前原型涵蓋
+Google OAuth 品牌設定尚待完成。品牌首頁、[隱私權政策](https://eng.terry0215.com/privacy.html)與[服務條款](https://eng.terry0215.com/terms.html)供 OAuth 品牌資料使用。
 
-- 學生：班級/座號入口、班級考試查詢、口說練習分類、單字/金句範圍、PDF 講義、小遊戲與排行榜。
-- 教師：班級考試管理、考試類型新增、單字/句子/問答題庫、音檔管理入口、PDF 上傳入口、口試成績/開考流程示意。
-- 管理員：教師與學生名單管理、內容區和音檔管理入口。
-- 口試流程：從 Firestore 讀取考試與班級學生，單字評分及句子、問答分數寫入 `oralResults`。平板 QR 配對仍是流程入口示意，尚未完成平板獨立路由與即時同步 session。
+## 功能
+
+- 學生：班級/座號入口、班級考試查詢、單字/金句翻面練習、口說音檔練習、文法 PDF、小遊戲。
+- 教師：授課班級考試新增/編輯/刪除、單字/金句/句子/問答題庫管理、音檔上傳、文法 PDF 管理。
+- 管理員：新增班級、貼上 CSV/試算表學生名單、邀請教師與管理員、管理教材及音檔 metadata。
+- 口試：建立 Firestore session 與 QR Code；平板頁即時顯示流程；老師選學生、抽取十個單字、逐題評分、輸入句子與問答分數、查詢考試成績。
+- 小遊戲：以 Firestore 單字和中文解釋進行英中配對挑戰。排行榜讀取 `rankings` 集合；學生練習積分寫入與學生身分驗證仍需接上正式學生登入流程。
