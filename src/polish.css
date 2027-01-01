@@ -447,18 +447,6 @@
 .student-shell .doc-copy p{color:#839085;font-size:12px;line-height:1.5}
 .student-shell .doc-bottom{margin-top:10px}
 .student-shell .doc-bottom>span,.student-shell .doc-bottom .text-btn{font-size:12px}
-.student-shell .ranking-summary{min-height:185px;margin-bottom:18px;padding:30px 34px;border:1px solid #e0e8dd;border-radius:20px;background:linear-gradient(120deg,#edf5eb,#f4f4e9)}
-.student-shell .ranking-summary h2{color:#304535;font-size:clamp(25px,3vw,34px)}
-.student-shell .ranking-summary p{color:#758479;font-size:13px}
-.student-shell .leaderboard{padding:23px;border:1px solid #e4eae1;border-radius:18px;background:#fffdfb;box-shadow:0 8px 24px #293e2e08}
-.student-shell .leaderboard .panel-heading{margin-bottom:10px}
-.student-shell .leaderboard .panel-heading h3{color:#334638;font-size:20px}
-.student-shell .leaderboard .panel-heading p{color:#859187;font-size:12px}
-.student-shell .rank-row{min-height:58px;gap:13px;padding:12px 9px;border-color:#edf0ea}
-.student-shell .rank-row>b{color:#405043;font-size:14px}
-.student-shell .rank-num{font-size:13px}
-.student-shell .rank-avatar.mini{width:34px;height:34px;font-size:13px}
-.student-shell .rank-points{font-size:13px;font-weight:750}
 .student-shell .practice-modal{width:min(100%,620px);padding:clamp(23px,4vw,38px);border:1px solid #e2e9df;border-radius:20px;background:#fffdfb}
 .student-shell .practice-modal h2{color:#304435;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
 .student-shell .practice-modal .modal-kicker{font-size:11px}

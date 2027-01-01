@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ClipboardList, FileText, Gamepad2, GraduationCap, Headphones, Home, LogOut, Menu, Mic2, Plus, Search, Settings, ShieldCheck, Sparkles, Trophy, Users, Volume2, X, Check, Clock3, ArrowUpRight, MoreHorizontal, Play, Upload, UserRound, BarChart3 } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ClipboardList, FileText, Gamepad2, GraduationCap, Headphones, Home, LogOut, Menu, Mic2, Plus, Search, Settings, ShieldCheck, Sparkles, Users, Volume2, X, Check, Clock3, ArrowUpRight, MoreHorizontal, Play, Upload, UserRound, BarChart3 } from 'lucide-react';
 import { auth, claimStaffInvite, getUserProfile, signInWithGoogle, signOutUser } from './firebase.js';
 import { AdminWorkspace, OralTabletPage, R2FileLink, SpeakingPractice, TeacherWorkspace, TestWorkspace, VocabPractice, WordGamePage } from './management.jsx';
 import { createRecord, updateRecord, useCollection } from './firestore.js';
@@ -12,7 +12,6 @@ const menu = [
   { id: 'vocab', label: '單字和金句', icon: BookOpen, group: '學習' },
   { id: 'grammar', label: '文法重點', icon: FileText, group: '學習' },
   { id: 'games', label: '小遊戲專區', icon: Gamepad2, group: '學習' },
-  { id: 'ranking', label: '排行榜', icon: Trophy, group: '學習' },
   { id: 'teacher', label: '教師工作台', icon: GraduationCap, group: '管理' },
   { id: 'admin', label: '系統管理', icon: ShieldCheck, group: '管理' },
 ];
@@ -77,7 +76,6 @@ function App() {
   const mediaState = useCollection('media');
   const userState = useCollection('users', [], role === 'admin');
   const studentState = useCollection('students', role === 'admin' ? [] : staffClasses.length ? [['classId', 'in', staffClasses.slice(0, 30)]] : [], role === 'admin' || (role === 'teacher' && staffClasses.length > 0));
-  const rankingState = useCollection('rankings', [['classId', '==', className]], Boolean(className));
   const scheduledPeriodEvents = role === 'student' && className && activeExamSchedule ? (() => {
     const period = activeExamSchedule;
     const common = { classIds: [className], scheduleId: period.id, scheduleTitle: period.title };
@@ -158,7 +156,6 @@ function App() {
         {active==='vocab' && <VocabPage notify={notify} content={studentContent} loading={contentState.loading}/>}
         {active==='grammar' && <GrammarPage content={studentContent} loading={contentState.loading}/>}
         {active==='games' && <WordGamePage content={studentContent}/>}
-        {active==='ranking' && <RankingLivePage rankings={rankingState.data} loading={rankingState.loading}/>}
         {active==='teacher' && <TeacherWorkspace onNewExam={(context)=>openExam(null,context)} onEditExam={openExam} notify={notify} exams={visibleExams} content={contentState.data} staffProfile={staffProfile} classes={classesState.data}/>}
         {active==='admin' && <AdminWorkspace notify={notify} users={userState.data} students={studentState.data} content={contentState.data} media={mediaState.data} classes={classesState.data}/>}
       </div>
@@ -184,7 +181,6 @@ function StudentLanding({setActive,className,seat,studentName,studentReady,setMo
     {id:'vocab',icon:BookOpen,title:'單字和金句',desc:'選擇單元開始複習'},
     {id:'grammar',icon:FileText,title:'文法重點',desc:'閱讀老師整理的講義'},
     {id:'games',icon:Gamepad2,title:'單字小遊戲',desc:'用遊戲複習學過的單字'},
-    {id:'ranking',icon:Trophy,title:'學習排行榜',desc:'看看班級學習成果'},
   ];
   return <div className="student-home">
     <section className="student-hero">
@@ -229,10 +225,3 @@ function PracticeCard({number,icon:Icon,title,desc,meta,tint,onClick}){return <b
 function VocabPage({content,loading}){const [selected,setSelected]=useState('');const items=content.filter(item=>['word','quote'].includes(item.type));const groups=items.reduce((all,item)=>{const key=item.unit||'未分類';(all[key]??=[]).push(item);return all},{ });return <><PageHeading eyebrow="WORD POWER" title="單字和金句" desc="依老師設定的單元複習單字與金句。"/><div className="vocab-banner"><div><span className="banner-eyebrow">FIRESTORE CONTENT</span><h2>把新單字，變成你的日常。</h2><p>練習範圍會跟著老師新增的內容更新。</p></div></div><div className="section-heading"><h2>選擇練習範圍</h2><span>{items.length} 筆資料</span></div>{loading?<div className="empty-state">載入學習內容中…</div>:Object.keys(groups).length?<div className="unit-grid">{Object.entries(groups).map(([unit,rows])=><button type="button" className="unit-card unit-card-button" key={unit} onClick={()=>setSelected(unit)}><div className="unit-top"><span>學習範圍</span><span className="incomplete-tag">{rows.length} 筆</span></div><h3>{unit}</h3><p>{rows[0]?.topic||rows[0]?.title||'老師建立的學習內容'}</p><div className="unit-bottom"><span><BookOpen size={14}/>{rows.filter(row=>row.type==='word').length} 個單字 · {rows.filter(row=>row.type==='quote').length} 句金句</span></div><span className="text-btn">開始練習 <ArrowUpRight size={14}/></span></button>)}</div>:<div className="empty-state">目前沒有單字或金句內容，老師新增後會顯示在這裡。</div>}{selected&&<VocabPractice title={selected} items={groups[selected]||[]} onClose={()=>setSelected('')}/>}</>}
 
 function GrammarPage({content,loading}){const files=content.filter(item=>item.type==='grammar');return <><PageHeading eyebrow="GRAMMAR NOTES" title="文法重點" desc="查看老師上傳的課堂 PDF 和複習資料。"/><div className="section-heading"><h2>文法講義</h2><span>{files.length} 份</span></div>{loading?<div className="empty-state">載入講義中…</div>:files.length?<div className="document-grid">{files.map((file,i)=><div className="doc-card" key={file.id}><div className={`pdf-thumb ${['mint','blue','peach','lilac'][i%4]}`}><FileText size={27}/><span>PDF</span><div className="pdf-lines"><i/><i/><i/><i/></div></div><div className="doc-copy"><span className="doc-unit">{file.unit||'文法重點'}</span><h3>{file.title||file.fileName||'講義'}</h3><p>{file.teacherName||'教師上傳'} · {file.createdAt?.toDate?file.createdAt.toDate().toLocaleDateString():'日期未記錄'}</p><div className="doc-bottom"><span><FileText size={13}/>{file.pageCount?`${file.pageCount} 頁`:'PDF'}</span>{file.fileKey&&<R2FileLink objectKey={file.fileKey} label="開啟講義"/>}{file.fileUrl&&!file.fileKey&&<a className="text-btn" href={file.fileUrl} target="_blank" rel="noreferrer">開啟講義 <ArrowUpRight size={14}/></a>}</div></div></div>)}</div>:<div className="empty-state">目前沒有文法 PDF。老師上傳後會顯示在這裡。</div>}</>}
-
-
-
-
-
-
-function RankingLivePage({rankings,loading}){const rows=[...rankings].sort((a,b)=>(b.points||0)-(a.points||0));return <><PageHeading eyebrow="CLASS LEADERBOARD" title="排行榜" desc="依實際學習紀錄顯示班級積分。"/><div className="ranking-summary"><div><div className="welcome-tag"><Trophy size={14}/> CLASS LEADERBOARD</div><h2>每一次練習，<em>都算數。</em></h2><p>積分由已儲存的學習紀錄計算。</p></div></div><div className="panel leaderboard"><div className="panel-heading"><div><h3>班級排行榜</h3><p>Firestore 學習積分資料</p></div></div>{loading?<div className="empty-state">載入排行榜中…</div>:rows.length?rows.map((row,i)=><div className="rank-row" key={row.id}><span className={'rank-num '+(i<3?'top-three':'')}>{String(i+1).padStart(2,'0')}</span><div className="rank-avatar mini">{(row.displayName||row.name||'學')[0]}</div><b>{row.displayName||row.name||'學生'}</b><span className="rank-points">{row.points||0} XP</span></div>):<div className="empty-state">目前沒有排行榜資料。完成練習並儲存紀錄後會顯示在這裡。</div>}</div></>}
