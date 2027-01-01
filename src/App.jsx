@@ -144,6 +144,9 @@ function App() {
 export default App;
 
 function StudentLanding({setActive,className,seat,studentReady,setModal,exams,content}) {
+  const today=new Date();today.setHours(0,0,0,0);
+  const upcomingExams=studentReady?exams.map((exam)=>{const raw=exam.date?.toDate?exam.date.toDate():typeof exam.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(exam.date)?new Date(`${exam.date}T00:00:00`):new Date(exam.date);if(Number.isNaN(raw.getTime()))return null;const date=new Date(raw.getFullYear(),raw.getMonth(),raw.getDate());return{exam,date,days:Math.round((date.getTime()-today.getTime())/86400000)}}).filter((item)=>item&&item.days>=0).sort((a,b)=>a.date-b.date):[];
+  const nextExam=upcomingExams[0];
   const items=[
     {id:'exams',icon:CalendarDays,title:'考試查詢',desc:'查看班級考試日期與範圍'},
     {id:'speaking',icon:Mic2,title:'口說練習',desc:'練習單字、句子與問答'},
@@ -157,9 +160,18 @@ function StudentLanding({setActive,className,seat,studentReady,setModal,exams,co
       <div className="student-hero-copy"><span className="student-hero-kicker">JINSHAN · ENGLISH LEARNING</span><h1>今天，想練習<br/>哪一種英文？</h1><p>{studentReady?`嗨，${className} 班 ${seat} 號同學，開始你的練習吧。`:'你的班級學習內容都在這裡。'}</p><button className="student-switch" onClick={()=>setModal('student')}>{studentReady?`${className} 班 · ${seat} 號`:'選擇班級與座號'} <ChevronDown size={16}/></button></div>
       <div className="student-hero-mark"><span className="hero-orbit orbit-one"/><span className="hero-orbit orbit-two"/><img src="/terry-edu-logo.png" alt="Terry Edu"/><i>Learn<br/>a little<br/>every day</i></div>
     </section>
+    <section className={`student-updates exam-reminder ${nextExam&&nextExam.days<=3?'is-soon':''}`}>
+      <div className="updates-icon"><CalendarDays size={20}/></div>
+      <div className="updates-copy">
+        <span>{nextExam?'UPCOMING EXAM':'EXAM REMINDER'}</span>
+        <h2>{nextExam?(nextExam.exam.title||nextExam.exam.kind||'近期考試'):'近期考試提醒'}</h2>
+        <p>{!studentReady?'選好班級後，就能看到老師安排的考試提醒。':nextExam?`${nextExam.date.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})} · ${nextExam.exam.time||'時間待公告'} · 範圍：${nextExam.exam.scope||'老師尚未填寫'}`:'目前沒有近期考試安排。'}</p>
+      </div>
+      {nextExam&&<span className="exam-countdown">{nextExam.days===0?'今天考試':nextExam.days===1?'明天考試':`還有 ${nextExam.days} 天`}</span>}
+      <button className="updates-action" onClick={()=>studentReady?setActive('exams'):setModal('student')}>{studentReady?'查看考試':'選擇班級'} <ArrowUpRight size={16}/></button>
+    </section>
     <div className="student-section-head"><div><span>LEARNING SPACE</span><h2>學習專區</h2></div><p>選一項，現在開始</p></div>
     <div className="student-cards">{items.map(({id,icon:Icon,title,desc},index)=><button className={`student-card student-card-${index+1}`} key={id} onClick={()=>setActive(id)}><span className="student-card-icon"><Icon size={21}/></span><span><b>{title}</b><small>{desc}</small></span><span className="student-card-arrow"><ArrowUpRight size={17}/></span></button>)}</div>
-    <section className="student-updates"><div className="updates-icon"><CalendarDays size={20}/></div><div className="updates-copy"><span>YOUR CLASS SCHEDULE</span><h2>班級小考</h2><p>{studentReady?'查看老師安排的時間與考試範圍。':'選好班級後即可查看班級小考。'}</p></div>{exams.length>0&&studentReady?<button className="updates-action" onClick={()=>setActive('exams')}>{exams.length} 場小考 <ArrowUpRight size={16}/></button>:<button className="updates-action" onClick={()=>studentReady?setActive('exams'):setModal('student')}>查看安排 <ArrowUpRight size={16}/></button>}</section>
     <div className="student-footnote">Terry Edu · 金山高中英語學習網 · 學習內容 {content.length} 項</div>
   </div>;
 }
