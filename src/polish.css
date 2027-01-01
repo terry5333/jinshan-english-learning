@@ -384,3 +384,146 @@
  .oral-confirm-actions{flex-direction:column}
  .oral-confirm-actions>*{width:100%}
 }
+
+/* Shared polish for the student learning areas and the staff workspaces. */
+.student-shell .page-heading{align-items:flex-end;margin:0 0 26px;padding:0 0 18px;border-bottom:1px solid #e6e9e0}
+.student-shell .page-heading .eyebrow{margin-bottom:9px;color:#718a72;font-size:11px}
+.student-shell .page-heading h1{color:#293c2e;font-size:clamp(29px,3.2vw,38px);line-height:1.2;letter-spacing:-.045em}
+.student-shell .page-heading p{margin-top:8px;color:#7c897d;font-size:14px;line-height:1.65}
+.student-shell .section-heading{align-items:flex-end;margin:28px 0 14px}
+.student-shell .section-heading h2{color:#334537;font-size:19px;letter-spacing:-.025em}
+.student-shell .section-heading>span{padding:6px 10px;border:1px solid #e6ebe2;border-radius:999px;background:#fbfcf9;color:#758276;font-size:12px}
+.student-shell .page-wrap>.empty-state{min-height:132px;display:grid;place-items:center;border:1px dashed #d3dfd1;border-radius:16px;background:linear-gradient(145deg,#fff,#f8faf6);color:#708073;font-size:14px;line-height:1.7;text-align:center}
+.student-shell .filter-row{min-height:46px;margin:10px 0 16px;border-bottom-color:#e1e7df}
+.student-shell .filter-row .filter-active{padding:12px 14px;border-radius:10px 10px 0 0;color:#356c48;font-size:13px}
+.student-shell .filter-row .filter-active span{margin-left:5px;padding:2px 7px;border-radius:999px;background:#e8f2e7;font-size:11px}
+.student-shell .filter-row .outline-btn{min-height:40px;border-radius:10px;font-size:13px}
+.student-shell .exam-calendar{max-width:980px;gap:12px}
+.student-shell .calendar-card{align-items:center;gap:18px;padding:19px;border:1px solid #e4e9e1;border-radius:16px;background:#fffdfb;box-shadow:0 7px 20px #2d422b08;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.student-shell .calendar-card:hover{transform:translateY(-1px);border-color:#c9dac6;box-shadow:0 12px 28px #2d422b0d}
+.student-shell .calendar-date{width:72px;min-width:72px;padding:10px 6px;border:1px solid #e4ebe1;border-radius:13px;background:#f3f7f0;text-align:center}
+.student-shell .calendar-date span,.student-shell .calendar-date small{color:#708473;font-size:10px;font-weight:750;letter-spacing:.08em}
+.student-shell .calendar-date b{display:block;margin:3px 0;color:#345a3d;font-size:28px;line-height:1.1}
+.student-shell .calendar-content{flex:1;min-width:0}
+.student-shell .exam-type-line{color:#66816c;font-size:12px;font-weight:700}
+.student-shell .calendar-content h3{margin:7px 0 9px;color:#2e4032;font-size:19px;line-height:1.35}
+.student-shell .preview-meta{display:flex;flex-wrap:wrap;gap:9px 18px;color:#778579;font-size:12px}
+.student-shell .preview-meta>span{display:inline-flex;align-items:center;gap:6px}
+.student-shell .scope-box{margin-top:13px;padding:11px 13px;border:1px solid #edf0e9;border-radius:10px;background:#f9faf7}
+.student-shell .scope-box span{color:#8a9588;font-size:11px}
+.student-shell .scope-box b{color:#4d5e50;font-size:13px;line-height:1.55}
+.student-shell .exam-status{gap:8px}
+.student-shell .status-pill{padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.student-shell .speaking-hero{min-height:250px;margin-bottom:30px;padding:32px 38px;border:1px solid #e1e8e0;border-radius:22px;background:linear-gradient(120deg,#edf5ec 0%,#eff3ed 60%,#f8f1e3 100%);box-shadow:0 12px 35px #314a3208}
+.student-shell .speaking-hero h2{color:#304534;font-size:clamp(25px,3vw,34px);line-height:1.35}
+.student-shell .speaking-hero p{max-width:430px;color:#758478;font-size:13px;line-height:1.7}
+.student-shell .sound-visual{transform:scale(1.08)}
+.student-shell .practice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.student-shell .practice-card{min-height:225px;padding:20px;border:1px solid #e5eae2;border-radius:17px;background:linear-gradient(155deg,#fff,#fcfdfb);box-shadow:0 7px 22px #293e2e07}
+.student-shell .practice-card:hover{transform:translateY(-3px);border-color:#c8dac7;box-shadow:0 14px 30px #293e2e10}
+.student-shell .practice-top>span{color:#889689;font-size:11px;font-weight:750;letter-spacing:.08em}
+.student-shell .practice-icon{width:46px;height:46px;border-radius:14px}
+.student-shell .practice-card h3{margin:18px 0 7px;color:#304336;font-size:20px}
+.student-shell .practice-card p{min-height:46px;color:#788579;font-size:13px;line-height:1.65}
+.student-shell .practice-bottom{margin-top:14px;color:#65806a;font-size:12px;font-weight:700}
+.student-shell .vocab-banner{min-height:180px;margin-bottom:27px;padding:31px 36px;border:1px solid #e1e8dc;border-radius:20px;background:linear-gradient(115deg,#edf5e9,#f3f5e7 78%,#f8f2df)}
+.student-shell .banner-eyebrow{color:#718a72;font-size:10px;font-weight:800;letter-spacing:.15em}
+.student-shell .vocab-banner h2{color:#304435;font-size:clamp(23px,2.5vw,30px);letter-spacing:-.035em}
+.student-shell .vocab-banner p{color:#758478;font-size:13px;line-height:1.65}
+.student-shell .unit-grid{max-width:1050px;grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr));gap:14px}
+.student-shell .unit-card{min-height:190px;padding:19px;border:1px solid #e4eae1;border-radius:16px;background:#fffdfb;box-shadow:0 7px 20px #273c2c07;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.student-shell .unit-card:hover{transform:translateY(-2px);border-color:#c6d9c3;box-shadow:0 12px 26px #273c2c0d}
+.student-shell .unit-top>span:first-child{color:#819080;font-size:11px;font-weight:700}
+.student-shell .unit-card h3{color:#344638;font-size:19px;line-height:1.35}
+.student-shell .unit-card p{min-height:32px;color:#7e8a7f;font-size:12px;line-height:1.55}
+.student-shell .unit-bottom{padding-top:12px;border-top:1px solid #edf0e9;color:#78877a;font-size:12px}
+.student-shell .unit-card .text-btn{margin-top:12px;color:#3f774e;font-size:13px;font-weight:750}
+.student-shell .document-grid{max-width:1080px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.student-shell .doc-card{min-height:138px;align-items:center;gap:16px;padding:17px;border:1px solid #e3e9e1;border-radius:16px;background:#fffdfb;box-shadow:0 7px 20px #273c2c07;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.student-shell .doc-card:hover{transform:translateY(-2px);border-color:#c6d9c3;box-shadow:0 12px 26px #273c2c0d}
+.student-shell .pdf-thumb{width:78px;height:98px;border-radius:11px}
+.student-shell .doc-unit{color:#6d886f;font-size:11px;font-weight:700}
+.student-shell .doc-copy h3{margin:6px 0;color:#344638;font-size:17px;line-height:1.35}
+.student-shell .doc-copy p{color:#839085;font-size:12px;line-height:1.5}
+.student-shell .doc-bottom{margin-top:10px}
+.student-shell .doc-bottom>span,.student-shell .doc-bottom .text-btn{font-size:12px}
+.student-shell .ranking-summary{min-height:185px;margin-bottom:18px;padding:30px 34px;border:1px solid #e0e8dd;border-radius:20px;background:linear-gradient(120deg,#edf5eb,#f4f4e9)}
+.student-shell .ranking-summary h2{color:#304535;font-size:clamp(25px,3vw,34px)}
+.student-shell .ranking-summary p{color:#758479;font-size:13px}
+.student-shell .leaderboard{padding:23px;border:1px solid #e4eae1;border-radius:18px;background:#fffdfb;box-shadow:0 8px 24px #293e2e08}
+.student-shell .leaderboard .panel-heading{margin-bottom:10px}
+.student-shell .leaderboard .panel-heading h3{color:#334638;font-size:20px}
+.student-shell .leaderboard .panel-heading p{color:#859187;font-size:12px}
+.student-shell .rank-row{min-height:58px;gap:13px;padding:12px 9px;border-color:#edf0ea}
+.student-shell .rank-row>b{color:#405043;font-size:14px}
+.student-shell .rank-num{font-size:13px}
+.student-shell .rank-avatar.mini{width:34px;height:34px;font-size:13px}
+.student-shell .rank-points{font-size:13px;font-weight:750}
+.student-shell .practice-modal{width:min(100%,620px);padding:clamp(23px,4vw,38px);border:1px solid #e2e9df;border-radius:20px;background:#fffdfb}
+.student-shell .practice-modal h2{color:#304435;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+.student-shell .practice-modal .modal-kicker{font-size:11px}
+.student-shell .practice-modal .outline-btn,.student-shell .practice-modal .primary-btn{min-height:46px;border-radius:11px;font-size:14px}
+.portal-shell .teacher-welcome{min-height:150px;padding:30px 34px;border:1px solid #dfe9dd;border-radius:20px;background:linear-gradient(115deg,#edf5eb,#f4f5e9);box-shadow:0 10px 28px #2b422c07}
+.portal-shell .teacher-welcome h2{font-size:clamp(25px,2.5vw,32px);letter-spacing:-.035em}
+.portal-shell .teacher-welcome p{max-width:850px;color:#728174;font-size:14px;line-height:1.7}
+.portal-shell .teacher-tabs,.portal-shell .admin-tabs{max-width:100%;width:max-content;min-height:57px;align-items:center;overflow-x:auto;border:1px solid #e3e9e1;border-radius:14px;background:#fff;padding:5px;scrollbar-width:none}
+.portal-shell .teacher-tabs::-webkit-scrollbar,.portal-shell .admin-tabs::-webkit-scrollbar{display:none}
+.portal-shell .teacher-tabs button,.portal-shell .admin-tabs button{flex:0 0 auto;min-height:43px;border:0;border-radius:10px;padding:10px 15px;color:#778579;font-size:13px}
+.portal-shell .teacher-tabs button.selected,.portal-shell .admin-tabs button.selected{background:#eaf3e9;color:#2f6f47;box-shadow:inset 0 0 0 1px #c8dcc8}
+.portal-shell .teacher-dashboard-grid{align-items:stretch;gap:17px}
+.portal-shell .teacher-dashboard-grid>.panel{min-height:250px}
+.portal-shell .teacher-dashboard-grid .empty-state{min-height:145px;display:grid;place-items:center;text-align:center;line-height:1.7}
+.portal-shell .management-grid .panel,.portal-shell .admin-two-col .panel{border-radius:18px}
+.portal-shell .admin-two-col{align-items:start;gap:18px}
+.portal-shell .admin-two-col .stack-form{gap:13px}
+.portal-shell .admin-two-col .student-admin-list{margin-top:16px;padding-top:5px;border-top:1px solid #edf1ed}
+.portal-shell .student-admin-list .manage-row,.portal-shell .data-rows .data-row{min-height:65px}
+.portal-shell .resource-card-head{align-items:center}
+.portal-shell .resource-card-head .primary-btn,.portal-shell .resource-card-head .outline-btn{min-height:42px;border-radius:10px}
+.portal-shell .resource-layout{gap:16px}
+.portal-shell .content-editor-modal{width:min(100%,660px);padding:clamp(22px,4vw,34px);border:1px solid #e2e9e0;border-radius:20px}
+.portal-shell .content-editor-modal .field-row{gap:16px}
+@media(max-width:900px){
+ .student-shell .practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-shell .teacher-welcome{padding:24px}
+}
+@media(max-width:760px){
+ .student-shell .page-heading{align-items:flex-start;margin-bottom:21px;padding-bottom:15px}
+ .student-shell .page-heading h1{font-size:29px}
+ .student-shell .page-heading p{font-size:13px}
+ .student-shell .calendar-card{align-items:flex-start;gap:12px;padding:13px}
+ .student-shell .calendar-date{width:58px;min-width:58px;padding:8px 4px}
+ .student-shell .calendar-date b{font-size:23px}
+ .student-shell .calendar-content h3{font-size:16px}
+ .student-shell .preview-meta{gap:7px 12px;font-size:11px}
+ .student-shell .scope-box{padding:9px}
+ .student-shell .scope-box b{font-size:12px}
+ .student-shell .exam-status{align-items:flex-start}
+ .student-shell .speaking-hero{padding:24px;min-height:220px}
+ .student-shell .practice-grid{grid-template-columns:1fr;gap:11px}
+ .student-shell .practice-card{min-height:0;padding:17px}
+ .student-shell .practice-card h3{margin-top:12px}
+ .student-shell .vocab-banner{min-height:145px;padding:23px}
+ .student-shell .unit-grid,.student-shell .document-grid{grid-template-columns:1fr}
+ .student-shell .doc-card{min-height:125px}
+ .student-shell .leaderboard{padding:17px}
+ .portal-shell .teacher-welcome{min-height:0;padding:22px}
+ .portal-shell .teacher-tabs,.portal-shell .admin-tabs{width:100%;max-width:100%;min-height:54px}
+ .portal-shell .teacher-tabs button,.portal-shell .admin-tabs button{padding:9px 11px;font-size:12px}
+ .portal-shell .content-editor-modal .field-row{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .student-shell .page-wrap>.empty-state{min-height:110px;padding:20px!important}
+ .student-shell .section-heading{align-items:flex-start;gap:10px}
+ .student-shell .section-heading h2{font-size:17px}
+ .student-shell .calendar-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}
+ .student-shell .calendar-date{width:52px;min-width:52px}
+ .student-shell .exam-status{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+ .student-shell .speaking-hero{padding:21px}
+ .student-shell .sound-visual{display:none}
+ .student-shell .practice-modal{padding:24px 19px}
+ .portal-shell .teacher-welcome{padding:19px}
+ .portal-shell .admin-two-col{grid-template-columns:1fr}
+ .portal-shell .resource-card-head{align-items:flex-start}
+ .portal-shell .resource-card-head .primary-btn,.portal-shell .resource-card-head .outline-btn{font-size:12px}
+}
