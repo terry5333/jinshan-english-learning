@@ -57,6 +57,16 @@ service cloud.firestore {
       allow create, update: if isTeacher() && allowedClasses(request.resource.data.classIds);
       allow delete: if isTeacher() && allowedClasses(resource.data.classIds);
     }
+    match /academicYears/{yearId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /academicPeriods/{periodId} {
+      allow read: if true;
+      allow create: if isTeacher() && canManageClass(request.resource.data.classId);
+      allow update: if isAdmin() || (isTeacher() && canManageClass(resource.data.classId) && canManageClass(request.resource.data.classId));
+      allow delete: if isAdmin() || (isTeacher() && canManageClass(resource.data.classId));
+    }
     match /content/{contentId} {
       allow read: if true;
       allow write: if isTeacher();
