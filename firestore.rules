@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && profile().role == 'admin'; }
+    function isTeacher() { return signedIn() && profile().role in ['teacher', 'admin']; }
+    function teaches(classId) { return isTeacher() && (profile().role == 'admin' || classId in profile().classIds); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Bootstrap staff profiles from a trusted admin/server process, never from the client.
+      allow create, update, delete: if isAdmin();
+    }
+    match /classes/{classId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /students/{studentId} {
+        allow read: if signedIn() && (profile().role == 'admin' || classId in profile().classIds || request.auth.uid == studentId);
+        allow write: if isAdmin();
+      }
+    }
+    match /students/{studentId} {
+      allow read: if isTeacher() && (profile().role == 'admin' || resource.data.classId in profile().classIds);
+      allow create, update, delete: if isAdmin();
+    }
+    match /exams/{examId} {
+      // Exam schedules are student-facing and contain no private student records.
+      allow read: if true;
+      allow create, update, delete: if isTeacher() && request.resource.data.classIds.hasOnly(profile().classIds);
+    }
+    match /content/{contentId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+    match /media/{mediaId} {
+      allow read: if true;
+      allow create, update, delete: if isTeacher();
+    }
+    match /rankings/{rankingId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+    match /oralSessions/{sessionId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isTeacher();
+    }
+    match /oralResults/{resultId} {
+      allow read: if signedIn() && (isTeacher() || resource.data.studentUid == request.auth.uid);
+      allow create, update: if isTeacher();
+      allow delete: if isAdmin();
+    }
+  }
+}
