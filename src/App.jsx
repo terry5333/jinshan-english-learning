@@ -21,10 +21,10 @@ function App() {
   const path = window.location.pathname;
   const portal = path === '/teacher' || path.startsWith('/teacher/') ? 'teacher' : path === '/admin' || path.startsWith('/admin/') ? 'admin' : path === '/test' || path.startsWith('/test/') ? 'test' : 'student';
   const [role, setRole] = useState(portal === 'test' ? 'teacher' : portal);
-  const [modal, setModal] = useState('');
-  const [className, setClassName] = useState(localStorage.getItem('studentClass') || '');
-  const [seat, setSeat] = useState(localStorage.getItem('studentSeat') || '');
-  const [studentReady, setStudentReady] = useState(Boolean(localStorage.getItem('studentClass') && localStorage.getItem('studentSeat')));
+  const [modal, setModal] = useState(portal === 'student' ? 'student' : '');
+  const [className, setClassName] = useState('');
+  const [seat, setSeat] = useState('');
+  const [studentReady, setStudentReady] = useState(false);
   const [toast, setToast] = useState('');
   const [examName, setExamName] = useState('');
   const [examEditing, setExamEditing] = useState(null);
@@ -35,7 +35,7 @@ function App() {
   const [examClasses, setExamClasses] = useState([]);
   const [staffProfile, setStaffProfile] = useState(null);
   const oralRoute = window.location.pathname.match(/^\/oral\/([^/]+)/);
-  const studentExams = useCollection('exams', [['classIds', 'array-contains', className]]);
+  const studentExams = useCollection('exams', [['classIds', 'array-contains', className]], Boolean(className));
   const staffClasses = staffProfile?.classIds || [];
   const staffExams = useCollection('exams', role === 'teacher' && staffClasses.length ? [['classIds', 'array-contains-any', staffClasses]] : [], role === 'teacher' && staffClasses.length > 0);
   const adminExams = useCollection('exams', [], role === 'admin');
@@ -44,7 +44,7 @@ function App() {
   const mediaState = useCollection('media');
   const userState = useCollection('users', [], role === 'admin');
   const studentState = useCollection('students', role === 'admin' ? [] : staffClasses.length ? [['classId', 'in', staffClasses]] : [], role === 'admin' || (role === 'teacher' && staffClasses.length > 0));
-  const rankingState = useCollection('rankings', [['classId', '==', className]]);
+  const rankingState = useCollection('rankings', [['classId', '==', className]], Boolean(className));
   const visibleExams = role === 'admin' ? adminExams.data : role === 'teacher' ? staffExams.data : studentExams.data;
 
   const notify = (message) => { setToast(message); window.setTimeout(() => setToast(''), 2600); };
@@ -97,8 +97,8 @@ function App() {
         {active==='admin' && <AdminWorkspace notify={notify} users={userState.data} students={studentState.data} content={contentState.data} media={mediaState.data} classes={classesState.data}/>}
       </div>
     </main>
-    {modal && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal('')}}><div className={`modal ${modal==='oral'?'oral-modal':''}`}><button className="modal-close" onClick={()=>setModal('')}><X size={18}/></button>
-      {modal==='student' && <><div className="modal-kicker">STUDENT SIGN IN</div><h2>進入學習空間</h2><p className="modal-desc">請選擇班級與座號，開始今天的英語練習。</p><label className="field-label">班級</label><select className="input" value={className} onChange={e=>setClassName(e.target.value)}><option value="">選擇班級</option>{classesState.data.map(c=>{const id=c.classId||c.id;return <option key={c.id} value={id}>{c.title||`${id} 班`}</option>})}</select><label className="field-label">座號</label><select className="input" value={seat} onChange={e=>setSeat(e.target.value)}><option value="">選擇座號</option>{Array.from({length:40},(_,i)=>String(i+1).padStart(2,'0')).map(c=><option key={c} value={c}>{c} 號</option>)}</select><button className="primary-btn full" disabled={!className||!seat} onClick={()=>{localStorage.setItem('studentClass',className);localStorage.setItem('studentSeat',seat);setStudentReady(true);setModal('');notify(`已進入 ${className} 班 ${seat} 號`)}}>進入學習網 <ArrowUpRight size={16}/></button>{!classesState.data.length&&<div className="empty-state">目前尚未設定班級資料。</div>}</>}
+    {modal && <div className={`modal-backdrop ${modal==='student'?'student-entry-backdrop':''}`} onMouseDown={e=>{if(modal!=='student'&&e.target===e.currentTarget)setModal('')}}><div className={`modal ${modal==='oral'?'oral-modal':''} ${modal==='student'?'student-entry-modal':''}`}>{modal!=='student'&&<button className="modal-close" onClick={()=>setModal('')}><X size={18}/></button>}
+      {modal==='student' && <><div className="student-entry-mark"><BookOpen size={22}/></div><div className="modal-kicker">金山高中 · 英語學習網</div><h2>先選擇班級與座號</h2><p className="modal-desc">登入後即可查看班級考試、單字和口說練習。</p><label className="field-label">班級</label><select className="input" value={className} onChange={e=>setClassName(e.target.value)}><option value="">選擇班級</option>{classesState.data.map(c=>{const id=c.classId||c.id;return <option key={c.id} value={id}>{c.title||`${id} 班`}</option>})}</select><label className="field-label">座號</label><select className="input" value={seat} onChange={e=>setSeat(e.target.value)}><option value="">選擇座號</option>{Array.from({length:40},(_,i)=>String(i+1).padStart(2,'0')).map(c=><option key={c} value={c}>{c} 號</option>)}</select><button className="primary-btn full" disabled={!className||!seat} onClick={()=>{setStudentReady(true);setModal('');notify(`已進入 ${className} 班 ${seat} 號`)}}>進入學習網 <ArrowUpRight size={16}/></button>{!classesState.data.length&&<div className="empty-state">班級資料載入中…</div>}</>}
       {modal==='exam' && <><div className="modal-kicker">CREATE EXAM</div><h2>{examEditing?'編輯':'新增'}班級考試</h2><p className="modal-desc">考試會儲存到 Firestore，並依班級顯示。</p><label className="field-label">考試名稱</label><input className="input" placeholder="輸入考試名稱" value={examName} onChange={e=>setExamName(e.target.value)}/><div className="field-row"><div><label className="field-label">考試日期</label><input className="input" type="date" value={examDate} onChange={e=>setExamDate(e.target.value)}/></div><div><label className="field-label">考試類型</label><select className="input" value={examType} onChange={e=>setExamType(e.target.value)}><option>單字</option><option>單字＋金句</option><option>習作英聽</option><option>自訂考試</option></select></div></div><label className="field-label">考試時間</label><input className="input" value={examTime} onChange={e=>setExamTime(e.target.value)} placeholder="例如：第 1、2 節"/><label className="field-label">考試範圍</label><textarea className="input" rows="2" value={examScope} onChange={e=>setExamScope(e.target.value)} placeholder="輸入單元、頁數或題型"/><label className="field-label">適用班級</label><div className="class-pills">{classesState.data.filter(c=>role==='admin'||(staffProfile?.classIds||[]).includes(c.classId||c.id)).map(c=>{const id=c.classId||c.id;return <label key={c.id} className="check-pill"><input type="checkbox" checked={examClasses.includes(id)} onChange={e=>setExamClasses(prev=>e.target.checked?[...prev,id]:prev.filter(x=>x!==id))}/>{c.title||`${id} 班`}</label>})}</div><button className="primary-btn full" disabled={!examName.trim()||!examClasses.length} onClick={async()=>{try{const values={title:examName.trim(),kind:examType,date:examDate,classIds:examClasses,time:examTime.trim()||'時間待公告',scope:examScope.trim()||'範圍待公告',updatedAt:new Date()};if(examEditing)await updateRecord('exams',examEditing.id,values);else await createRecord('exams',{...values,createdAt:new Date()});setModal('');setExamEditing(null);setExamName('');setExamClasses([]);setExamScope('');setExamTime('');notify(examEditing?'考試已更新':'考試已儲存到 Firestore')}catch(error){notify(error.message||'儲存考試失敗')}}}>發布考試 <ArrowUpRight size={16}/></button>{!classesState.data.length&&<div className="empty-state">請先在 Firestore classes 集合建立班級。</div>}</>}
       {modal==='oral' && <><div className="modal-kicker">ORAL EXAM CONTROL</div><h2>口試考試系統</h2><p className="modal-desc">教師請進入教師工作台的「口試考試」頁籤建立場次並顯示 QR Code。</p><div className="modal-actions"><button className="secondary-btn" onClick={()=>setModal('')}>關閉</button><button className="primary-btn" onClick={()=>{setModal('');setActive('teacher')}}>前往教師工作台 <ArrowUpRight size={15}/></button></div></>}
       {modal==='profile' && <><div className="profile-large">學</div><h2>學生</h2><p className="modal-desc">{className||'未選班級'} 班 · {seat||'未選座號'} 號</p><button className="secondary-btn full" onClick={()=>{setModal('student');setStudentReady(false)}}>切換班級或座號</button></>}
