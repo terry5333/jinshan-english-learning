@@ -598,3 +598,23 @@
  .academic-period-card{padding:13px}
  .academic-event-fields{gap:2px 8px}
 }
+
+.exam-schedule-panel>.panel-heading{align-items:center;margin-bottom:20px}
+.exam-schedule-panel>.panel-heading>svg{color:#648b69}
+.exam-schedule-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:17px;border:1px solid #e2e9e0;border-radius:15px;background:linear-gradient(145deg,#fff,#f8faf7)}
+.exam-schedule-form .field-label{min-width:0;margin:8px 0}
+.exam-schedule-form .input{min-width:0}
+.exam-schedule-scope{grid-column:1/-1}
+.exam-schedule-form>.primary-btn{grid-column:1/-1;justify-content:center;margin-top:9px}
+.exam-bank-picker{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(0,1fr);align-items:end;gap:16px;margin-top:20px;padding-top:17px;border-top:1px solid #edf1ec}
+.exam-bank-picker .field-label{margin:0}
+.exam-bank-context{padding:0 0 12px;color:#748276;font-size:13px;line-height:1.6}
+.exam-bank-context-bar{margin:12px 0;padding:12px 15px;border:1px solid #dfe9dc;border-radius:11px;background:#f5f8f3;color:#647666;font-size:13px;line-height:1.55}
+.exam-bank-context-bar b{color:#365b3e}
+.exam-bank-context-bar a{margin-left:6px;color:#38764b;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ .exam-schedule-form{grid-template-columns:1fr;padding:14px}
+ .exam-schedule-scope,.exam-schedule-form>.primary-btn{grid-column:auto}
+ .exam-bank-picker{grid-template-columns:1fr;gap:8px}
+ .exam-bank-context{padding-bottom:0}
+}
