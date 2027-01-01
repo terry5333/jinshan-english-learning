@@ -124,3 +124,75 @@
   .student-card b{font-size:13px}.student-card small{font-size:10px}.student-card-arrow{position:absolute;right:9px;top:9px;width:22px;height:22px}.student-card>span:nth-child(2){padding-top:1px;padding-right:14px}
   .student-updates{align-items:flex-start;gap:11px;padding:15px}.updates-icon{width:36px;height:36px;flex:0 0 auto}.updates-action{margin-left:47px}.student-entry-modal h2{font-size:24px}
 }
+
+/* Primary navigation lives in a left rail; phones open it from a hamburger. */
+.student-shell .main-area{margin-left:278px;min-height:100vh}
+.student-sidebar,.portal-sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:278px;padding:26px 18px 18px;background:#fffdf9;border-right:1px solid #e7e9df;display:flex;flex-direction:column}
+.student-sidebar .student-brand,.portal-sidebar .portal-brand{display:flex;align-items:center;gap:12px;padding:0 7px 25px}
+.student-sidebar-label,.portal-nav-label{padding:0 11px 10px;color:#9aa58f;font-size:11px;font-weight:800;letter-spacing:.12em}
+.student-sidebar nav,.portal-sidebar nav{display:flex;flex-direction:column;gap:4px}
+.student-sidebar nav button,.portal-sidebar nav a{min-height:47px;width:100%;display:flex;align-items:center;gap:13px;padding:0 13px;border:0;border-radius:11px;background:transparent;color:#69786b;text-align:left;text-decoration:none;font-size:14px;font-weight:600;transition:background .15s,color .15s}
+.student-sidebar nav button:hover,.portal-sidebar nav a:hover{background:#f3f6ef;color:#356e48}
+.student-sidebar nav button.selected,.portal-sidebar nav a.current{background:#eaf2e7;color:#2c6a42;font-weight:750}
+.student-sidebar-footer{margin-top:auto;display:grid;gap:11px;padding:15px 9px 4px;border-top:1px solid #e9ece5}
+.student-sidebar-footer>span{color:#7e8b7e;font-size:12px;font-weight:600}
+.student-sidebar-footer .outline-btn{width:100%}
+.student-mobile-bar,.portal-mobile-bar{display:none}
+.portal-shell{min-height:100vh}
+.portal-sidebar .portal-brand{padding-bottom:30px}
+.portal-sidebar-home{margin-top:auto;margin-bottom:15px;padding:12px 13px;border-radius:10px;color:#718173;text-decoration:none;font-size:13px;font-weight:600}
+.portal-sidebar-home:hover{background:#f3f6ef;color:#356e48}
+.portal-sidebar-user{display:grid;gap:4px;padding:16px 10px 4px;border-top:1px solid #e9ece5}
+.portal-sidebar-user>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#415347;font-size:13px;font-weight:700}
+.portal-sidebar-user>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#89968a;font-size:11px}
+.portal-sidebar-user>button{justify-self:start;display:flex;align-items:center;gap:7px;margin-top:7px;padding:8px 10px;border:1px solid #e3e9df;border-radius:9px;background:#fff;color:#637367;font-size:12px}
+.portal-sidebar-user>button:hover{background:#f4f7f1;color:#2f7047}
+.portal-main{margin-left:278px;max-width:calc(1320px + 278px);padding:42px clamp(24px,4vw,58px) 72px}
+.portal-mobile-toggle,.student-mobile-toggle{width:42px;height:42px;display:grid;place-items:center;border:1px solid #e2e8df;border-radius:11px;background:#fff;color:#3c704b}
+.portal-sidebar-backdrop,.student-sidebar-backdrop{display:none}
+.teacher-heading-actions{display:flex;align-items:center;gap:10px}
+.teacher-heading-actions>a{text-decoration:none}
+.speaking-word-catalog{margin-top:25px;padding:24px;border:1px solid #e5e9df;border-radius:17px;background:#fffdf9}
+.speaking-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
+.speaking-catalog-head h2{margin:0;color:#304435;font-size:23px}
+.speaking-catalog-head p{margin:6px 0 0;color:#7f8b80;font-size:13px}
+.speaking-word-list{display:grid;gap:8px;max-height:62vh;overflow:auto;padding-right:3px}
+.speaking-word-row{display:flex;align-items:center;gap:15px;min-height:78px;padding:12px 14px;border:1px solid #e9ece4;border-radius:12px;background:#fff}
+.speaking-word-number{width:34px;flex:0 0 34px;color:#98a18f;font-size:12px;font-weight:800;letter-spacing:.04em}
+.speaking-word-copy{min-width:0;flex:1}
+.speaking-word-copy h3{margin:0;color:#344a39;font-size:17px}
+.speaking-word-copy p{margin:4px 0 0;color:#849184;font-size:13px}
+.speaking-no-audio{color:#a0a89d;font-size:12px}
+.inline-audio-list{display:flex;flex-direction:column;gap:8px;max-width:100%}
+.inline-audio-player{position:relative;display:flex;align-items:center;gap:8px;min-width:164px}
+.inline-audio-label{min-width:44px;color:#718174;font-size:10px;font-weight:700;white-space:nowrap}
+.inline-audio-player audio{display:none}
+.inline-audio-toggle{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:0;border-radius:50%;background:#eaf2e7;color:#3e774d}
+.inline-audio-toggle:hover{background:#dcebd7}
+.inline-audio-toggle:disabled{opacity:.6}
+.inline-audio-clock{width:33px;color:#79877a;font-variant-numeric:tabular-nums;font-size:10px;text-align:center}
+.inline-audio-range{width:88px;height:4px;margin:0;accent-color:#4b8658;cursor:pointer}
+.inline-audio-error{position:absolute;top:calc(100% + 2px);right:0;color:#ad5147;font-size:10px;white-space:nowrap}
+@media(max-width:760px){
+  .student-shell .main-area{margin-left:0;padding-top:68px}
+  .student-sidebar,.portal-sidebar{z-index:40;width:min(82vw,300px);padding-top:22px;transform:translateX(-105%);transition:transform .22s ease;box-shadow:14px 0 40px #1b30231c}
+  .student-sidebar.is-open,.portal-sidebar.is-open{transform:translateX(0)}
+  .student-mobile-bar,.portal-mobile-bar{position:fixed;z-index:30;inset:0 0 auto;height:68px;display:flex;align-items:center;gap:11px;padding:0 13px;background:#fffdf9;border-bottom:1px solid #e7e9df}
+  .student-mobile-bar .student-brand,.portal-mobile-bar .portal-brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .student-mobile-bar .student-brand>img,.portal-mobile-bar .portal-brand>img{width:36px;height:36px}
+  .student-mobile-bar .student-brand span b,.portal-mobile-bar .portal-brand span b{font-size:14px}
+  .student-mobile-bar .student-brand span small,.portal-mobile-bar .portal-brand span small{font-size:9px}
+  .student-mobile-bar>.outline-btn{margin-left:auto;min-height:36px;padding:7px 9px;font-size:11px}
+  .student-mobile-toggle,.portal-mobile-toggle{width:40px;height:40px;flex:0 0 40px}
+  .student-sidebar-backdrop,.portal-sidebar-backdrop{position:fixed;z-index:35;inset:0;display:block;border:0;background:#15231980;backdrop-filter:blur(2px)}
+  .portal-main{margin-left:0;max-width:none;padding:92px 16px 46px}
+  .portal-mobile-title{margin-left:auto;color:#778679;font-size:12px;font-weight:700}
+  .portal-sidebar-user{margin-top:auto}
+  .teacher-heading-actions{width:100%;flex-wrap:wrap}
+  .speaking-word-catalog{padding:16px;margin-top:19px}
+  .speaking-catalog-head{align-items:flex-start}
+  .speaking-catalog-head .secondary-btn{min-height:36px;padding:8px 10px;font-size:11px}
+  .speaking-word-row{flex-wrap:wrap;gap:9px;padding:12px}
+  .speaking-word-copy{flex-basis:calc(100% - 48px)}
+  .inline-audio-player{margin-left:43px}
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowUpRight, BookOpen, Check, FileText, Headphones, Mic2, Plus, Trash2, Upload, Users, Volume2, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, FileText, Headphones, Mic2, Pause, Play, Plus, Trash2, Upload, Users, Volume2, X } from 'lucide-react';
 import { uploadR2File } from './firebase.js';
 import { createRecord, deleteRecord, setRecord, updateRecord, useCollection, useDocument } from './firestore.js';
 import './management.css';
@@ -19,7 +19,7 @@ export function TeacherWorkspace({ onNewExam, onEditExam, notify, exams, content
   ];
   const filterContent = (type) => content.filter((item) => item.type === type);
   return <>
-    <PageHeading eyebrow="ADVISOR WORKSPACE" title="導師工作台" desc="管理授課班級小考、口說題庫和文法教材。" action={<button className="primary-btn" onClick={onNewExam}><Plus size={16}/>新增小考</button>}/>
+    <PageHeading eyebrow="ADVISOR WORKSPACE" title="導師工作台" desc="管理授課班級小考、口說題庫和文法教材。" action={<div className="teacher-heading-actions"><a className="primary-btn" href="/test"><Mic2 size={17}/>進入口試考試</a><button className="outline-btn" onClick={onNewExam}><Plus size={16}/>新增小考</button></div>}/>
     <div className="teacher-welcome"><div><span className="teacher-tag"><Users size={14}/> ADVISOR PORTAL</span><h2>{staffProfile?.name || '導師'}，歡迎回來。</h2><p>目前管理班級：{allowed.map((c) => c.title || `${c.classId || c.id} 班`).join('、') || '尚未授權班級'}</p></div></div>
     <div className="teacher-tabs">{[['overview','總覽'],['exams','班級小考'],['oral','口說題庫'],['resources','教材資源']].map(([key,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
     {tab==='overview'&&<><div className="teacher-metrics"><Metric label="授課班級" value={allowed.length} detail="已授權班級"/><Metric label="近期考試" value={exams.length} detail="已建立考試"/><Metric label="口說題庫" value={filterContent('word').length+filterContent('sentence').length+filterContent('question').length} detail="單字、句子與問答"/><Metric label="文法講義" value={filterContent('grammar').length} detail="PDF 教材"/></div><div className="management-grid teacher-dashboard-grid"><section className="panel"><div className="dashboard-section-head"><div><span>UPCOMING</span><h3>近期考試</h3></div><button className="outline-btn small" onClick={()=>setTab('exams')}>管理考試 <ArrowUpRight size={14}/></button></div>{exams.length?exams.slice(0,5).map((exam)=><div className="manage-row" key={exam.id}><div className="manage-title"><b>{exam.title}</b><span>{exam.kind} · {(exam.classIds||[]).join('、')} 班 · {exam.date||'日期未設定'}</span></div></div>):<div className="empty-state">尚未建立考試，新增考試後會顯示在這裡。</div>}</section><section className="panel teacher-actions-panel"><div className="dashboard-section-head"><div><span>SHORTCUTS</span><h3>常用功能</h3></div></div><button onClick={onNewExam}><span className="shortcut-icon"><Plus size={17}/></span><span><b>新增班級考試</b><small>設定考試時間、範圍與班級</small></span><ArrowUpRight size={15}/></button><button onClick={()=>setTab('oral')}><span className="shortcut-icon blue"><Mic2 size={17}/></span><span><b>管理口說題庫</b><small>新增音檔、句子與問答內容</small></span><ArrowUpRight size={15}/></button><button onClick={()=>setTab('resources')}><span className="shortcut-icon peach"><FileText size={17}/></span><span><b>管理文法教材</b><small>上傳 PDF 講義</small></span><ArrowUpRight size={15}/></button></section></div></>}
@@ -125,6 +125,7 @@ export function OralTabletPage({sessionId}) {
 
 export function SpeakingPractice({type,content,onClose}) {
   const rows=content.filter((item)=>item.type===type);const [index,setIndex]=useState(0);const item=rows[index];
+  if(type==='word')return <section className="speaking-word-catalog"><div className="speaking-catalog-head"><div><div className="eyebrow">WORD PRACTICE</div><h2>單字區</h2><p>一次查看全部 {rows.length} 個單字，選擇音檔跟著練習。</p></div><button className="secondary-btn" onClick={onClose}>返回口說練習</button></div>{rows.length?<div className="speaking-word-list">{rows.map((word,position)=><article className="speaking-word-row" key={word.id}><span className="speaking-word-number">{String(position+1).padStart(2,'0')}</span><div className="speaking-word-copy"><h3>{word.term||word.text||word.title}</h3><p>{word.definition||word.translation||'尚未填寫中文解釋'}</p></div>{word.audioKeys?.length?<AudioPlay audioKeys={word.audioKeys}/>:<span className="speaking-no-audio">尚未附音檔</span>}</article>)}</div>:<div className="empty-state">老師新增單字後，就會顯示在這裡。</div>}</section>;
   if(!item)return <div className="modal-backdrop"><div className="modal"><button className="modal-close" onClick={onClose}><X size={18}/></button><h2>目前沒有練習內容</h2><p className="modal-desc">老師新增內容後就能開始練習。</p></div></div>;
   return <div className="modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)onClose()}}><div className="modal practice-modal"><button className="modal-close" onClick={onClose}><X size={18}/></button><div className="modal-kicker">SPEAKING PRACTICE · {index+1} / {rows.length}</div><div className="tablet-preview word-card"><h2>{item.term||item.text||item.title}</h2><p>{item.definition||item.translation||item.topic||''}</p><AudioPlay audioKeys={item.audioKeys||[]}/></div><div className="modal-actions"><button className="secondary-btn" disabled={index===0} onClick={()=>setIndex(index-1)}>上一題</button><button className="primary-btn" onClick={()=>index+1<rows.length?setIndex(index+1):onClose()}>{index+1<rows.length?'下一題':'完成練習'} <ArrowUpRight size={15}/></button></div></div></div>;
 }
@@ -144,10 +145,15 @@ export function WordGamePage({content}) {
 }
 
 function AudioPlay({audioKeys}) {
-  const [url,setUrl]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');
-  if(!audioKeys.length)return null;
-  const play=async()=>{setBusy(true);setError('');try{const response=await fetch('/api/r2-read-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({objectKey:audioKeys[0]})});const result=await response.json();if(!response.ok)throw new Error(result.error||'音檔無法播放');setUrl(result.url)}catch(err){setError(err.message)}finally{setBusy(false)}};
-  return <div className="tablet-audio"><button className="audio-play" onClick={play} disabled={busy}><Volume2 size={18}/>{busy?'載入中…':'播放音檔'}</button>{error&&<small>{error}</small>}{url&&<audio controls autoPlay src={url}/>}</div>;
+  if(!audioKeys?.length)return null;
+  return <div className="inline-audio-list">{audioKeys.map((objectKey,index)=><AudioTrack key={`${objectKey}-${index}`} objectKey={objectKey} index={index} total={audioKeys.length}/>)}</div>;
+}
+
+function AudioTrack({objectKey,index,total}) {
+  const audioRef=useRef(null);const [url,setUrl]=useState('');const [busy,setBusy]=useState(false);const [playing,setPlaying]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);const [error,setError]=useState('');
+  const timeLabel=(value)=>`${Math.floor(value/60)}:${String(Math.floor(value%60)).padStart(2,'0')}`;
+  const toggle=async()=>{setError('');try{let nextUrl=url;if(!nextUrl){setBusy(true);const response=await fetch('/api/r2-read-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({objectKey})});const result=await response.json();if(!response.ok)throw new Error(result.error||'音檔無法播放');nextUrl=result.url;setUrl(nextUrl)}const audio=audioRef.current;if(!audio)throw new Error('播放器尚未準備好');if(audio.paused){if(nextUrl&&!audio.src)audio.src=nextUrl;if(audio.ended)audio.currentTime=0;await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch(err){setError(err.message||'音檔無法播放')}finally{setBusy(false)}};
+  return <div className="inline-audio-player"><audio ref={audioRef} preload="none" onTimeUpdate={(event)=>setCurrentTime(event.currentTarget.currentTime)} onLoadedMetadata={(event)=>setDuration(event.currentTarget.duration||0)} onEnded={()=>{setPlaying(false);setCurrentTime(0)}}/>{total>1&&<span className="inline-audio-label">範例 {index+1}</span>}<button type="button" className="inline-audio-toggle" aria-label={playing?'暫停音檔':'播放音檔'} title={playing?'暫停':'播放'} onClick={toggle} disabled={busy}>{busy?'…':playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}</button><span className="inline-audio-clock">{timeLabel(currentTime)}</span><input className="inline-audio-range" type="range" min="0" max={duration||1} step="0.1" value={Math.min(currentTime,duration||1)} aria-label="音檔進度" onChange={(event)=>{const value=Number(event.target.value);setCurrentTime(value);if(audioRef.current)audioRef.current.currentTime=value}}/><span className="inline-audio-clock">{duration?timeLabel(duration):'--:--'}</span>{error&&<small className="inline-audio-error">{error}</small>}</div>;
 }
 
 export function R2FileLink({objectKey,label='開啟檔案'}) {
