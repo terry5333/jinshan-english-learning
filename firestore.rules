@@ -90,9 +90,12 @@ service cloud.firestore {
       allow write: if isTeacher();
     }
     match /oralSessions/{sessionId} {
-      // QR session IDs are unguessable capabilities; only get is public and documents contain no account credentials.
+      allow read, write: if isTeacher();
+    }
+    match /oralTabletSessions/{sessionId} {
+      // QR tablets only receive the display fields copied from the staff-only oral session.
       allow get: if true;
-      allow list: if isTeacher();
+      allow list: if false;
       allow create, delete: if isTeacher();
       allow update: if isTeacher() || (
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tabletConnected', 'tabletConnectedAt']) &&

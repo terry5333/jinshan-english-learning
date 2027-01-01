@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase.js';
 
 export function useCollection(name, filters = [], enabled = true) {
@@ -48,4 +48,32 @@ export async function setRecord(name, id, values, merge = false) {
 export async function deleteRecord(name, id) {
   if (!db) throw new Error('Firebase 尚未設定');
   return deleteDoc(doc(db, name, id));
+}
+
+const tabletSessionFields = [
+  'examTitle', 'classId', 'phase', 'seat', 'wordItems', 'index',
+  'wordScore', 'judgedCorrect', 'tabletConnected', 'tabletConnectedAt', 'endedAt',
+];
+
+function tabletSessionValues(values) {
+  return Object.fromEntries(tabletSessionFields.filter((field) => Object.hasOwn(values, field)).map((field) => [field, values[field]]));
+}
+
+export async function createOralSession(values) {
+  if (!db) throw new Error('Firebase 尚未設定');
+  const reference = doc(collection(db, 'oralSessions'));
+  const batch = writeBatch(db);
+  batch.set(reference, values);
+  batch.set(doc(db, 'oralTabletSessions', reference.id), tabletSessionValues(values));
+  await batch.commit();
+  return reference;
+}
+
+export async function updateOralSession(id, values) {
+  if (!db) throw new Error('Firebase 尚未設定');
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'oralSessions', id), values);
+  const tabletValues = tabletSessionValues(values);
+  if (Object.keys(tabletValues).length) batch.update(doc(db, 'oralTabletSessions', id), tabletValues);
+  await batch.commit();
 }
