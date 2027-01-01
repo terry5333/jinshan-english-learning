@@ -7,7 +7,17 @@ service cloud.firestore {
     function profile() { return get(userPath(request.auth.uid)).data; }
     function isAdmin() { return signedIn() && exists(userPath(request.auth.uid)) && profile().role == 'admin'; }
     function isTeacher() { return signedIn() && exists(userPath(request.auth.uid)) && profile().role in ['teacher', 'admin']; }
-    function allowedClasses(classIds) { return isAdmin() || (isTeacher() && classIds.hasOnly(profile().classIds)); }
+    function ownsClass(classId) {
+      let classPath = /databases/$(database)/documents/classes/$(classId);
+      return exists(classPath) && get(classPath).data.createdBy == request.auth.uid;
+    }
+    function canManageClass(classId) { return isAdmin() || (isTeacher() && (classId in profile().classIds || ownsClass(classId))); }
+    function allowedClasses(classIds) {
+      return isAdmin() || (isTeacher() && (
+        classIds.hasOnly(profile().classIds) ||
+        (classIds.size() == 1 && ownsClass(classIds[0]))
+      ));
+    }
 
     match /staffInvites/{email} {
       allow get: if isAdmin() || (signedIn() && request.auth.token.email == resource.data.email);
@@ -28,15 +38,19 @@ service cloud.firestore {
     }
     match /classes/{classId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create: if isAdmin() || (isTeacher() && request.resource.data.createdBy == request.auth.uid);
+      allow update: if isAdmin() || (isTeacher() && resource.data.createdBy == request.auth.uid && request.resource.data.createdBy == request.auth.uid);
+      allow delete: if isAdmin() || (isTeacher() && resource.data.createdBy == request.auth.uid);
       match /students/{studentId} {
         allow read: if signedIn() && (isAdmin() || classId in profile().classIds || request.auth.uid == studentId);
         allow write: if isAdmin();
       }
     }
     match /students/{studentId} {
-      allow read: if isTeacher() && (isAdmin() || resource.data.classId in profile().classIds);
-      allow create, update, delete: if isAdmin();
+      allow read: if isTeacher() && canManageClass(resource.data.classId);
+      allow create: if isAdmin() || (isTeacher() && canManageClass(request.resource.data.classId));
+      allow update: if isAdmin() || (isTeacher() && canManageClass(resource.data.classId) && canManageClass(request.resource.data.classId));
+      allow delete: if isAdmin() || (isTeacher() && canManageClass(resource.data.classId));
     }
     match /exams/{examId} {
       allow read: if true;

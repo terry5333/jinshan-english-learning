@@ -55,14 +55,14 @@ function App() {
   const [staffProfile, setStaffProfile] = useState(null);
   const oralRoute = window.location.pathname.match(/^\/oral\/([^/]+)/);
   const studentExams = useCollection('exams', [['classIds', 'array-contains', className]], Boolean(className));
-  const staffClasses = staffProfile?.classIds || [];
-  const staffExams = useCollection('exams', role === 'teacher' && staffClasses.length ? [['classIds', 'array-contains-any', staffClasses]] : [], role === 'teacher' && staffClasses.length > 0);
-  const adminExams = useCollection('exams', [], role === 'admin');
   const contentState = useCollection('content');
   const classesState = useCollection('classes');
+  const staffClasses = [...new Set([...(staffProfile?.classIds || []), ...classesState.data.filter((item) => staffProfile?.uid && item.createdBy === staffProfile.uid).map((item) => item.classId || item.id)])];
+  const staffExams = useCollection('exams', role === 'teacher' && staffClasses.length ? [['classIds', 'array-contains-any', staffClasses.slice(0, 30)]] : [], role === 'teacher' && staffClasses.length > 0);
+  const adminExams = useCollection('exams', [], role === 'admin');
   const mediaState = useCollection('media');
   const userState = useCollection('users', [], role === 'admin');
-  const studentState = useCollection('students', role === 'admin' ? [] : staffClasses.length ? [['classId', 'in', staffClasses]] : [], role === 'admin' || (role === 'teacher' && staffClasses.length > 0));
+  const studentState = useCollection('students', role === 'admin' ? [] : staffClasses.length ? [['classId', 'in', staffClasses.slice(0, 30)]] : [], role === 'admin' || (role === 'teacher' && staffClasses.length > 0));
   const rankingState = useCollection('rankings', [['classId', '==', className]], Boolean(className));
   const visibleExams = role === 'admin' ? adminExams.data : role === 'teacher' ? staffExams.data : studentExams.data;
 
@@ -81,7 +81,7 @@ function App() {
         await signOutUser(); setRole('student'); setActive('home');
         notify(profile ? '此 Google 帳號沒有該入口的權限' : '帳號尚未建立教師/管理員資料，請聯絡管理員'); return;
       }
-      setStaffProfile({ name: profile.displayName || credential.user.displayName || credential.user.email, email: credential.user.email, classIds: profile.classIds || [] });
+      setStaffProfile({ uid: credential.user.uid, name: profile.displayName || credential.user.displayName || credential.user.email, email: credential.user.email, classIds: profile.classIds || [] });
       setRole(next); setActive(next === 'teacher' ? 'teacher' : 'admin'); notify(`Google 登入成功：${credential.user.email}`);
     } catch (error) { setRole('student'); setActive('home'); notify(error?.message || 'Google 登入未完成'); }
   };
