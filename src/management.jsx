@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowUpRight, BookOpen, Check, FileText, Headphones, Mic2, Pause, Play, Plus, Trash2, Upload, Users, Volume2, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, FileText, Headphones, Mic2, Pause, Play, Plus, Search, Trash2, Upload, Users, Volume2, X } from 'lucide-react';
 import { uploadR2File } from './firebase.js';
 import { createRecord, deleteRecord, setRecord, updateRecord, useCollection, useDocument } from './firestore.js';
 import './management.css';
