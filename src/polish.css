@@ -157,11 +157,6 @@
 .speaking-catalog-head h2{margin:0;color:#304435;font-size:23px}
 .speaking-catalog-head p{margin:6px 0 0;color:#7f8b80;font-size:13px}
 .speaking-word-list{display:grid;gap:8px;max-height:62vh;overflow:auto;padding-right:3px}
-.speaking-word-list{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;max-height:none;overflow:visible;padding:2px}
-.speaking-word-card{min-height:124px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px;border:1px solid #e5e9df;border-radius:15px;background:#fff;color:#33483a;text-align:left;box-shadow:0 5px 16px #203b2607;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}
-.speaking-word-card:hover,.speaking-word-card:focus-visible{transform:translateY(-2px);border-color:#b7cfb4;background:#fbfdf9;box-shadow:0 11px 24px #203b2610;outline:none}
-.speaking-word-card b{width:100%;overflow-wrap:anywhere;color:#2f4936;font-size:21px;line-height:1.3}
-.speaking-word-card small{color:#819083;font-size:11px}
 .speaking-word-row{display:flex;align-items:center;gap:15px;min-height:78px;padding:12px 14px;border:1px solid #e9ece4;border-radius:12px;background:#fff}
 .speaking-word-number{width:34px;flex:0 0 34px;color:#98a18f;font-size:12px;font-weight:800;letter-spacing:.04em}
 .speaking-word-copy{min-width:0;flex:1}
@@ -197,9 +192,6 @@
   .speaking-word-catalog{padding:16px;margin-top:19px}
   .speaking-catalog-head{align-items:flex-start}
   .speaking-catalog-head .secondary-btn{min-height:36px;padding:8px 10px;font-size:11px}
-  .speaking-word-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .speaking-word-card{min-height:112px;padding:12px}
-  .speaking-word-card b{font-size:17px}
   .speaking-word-row{flex-wrap:wrap;gap:9px;padding:12px}
   .speaking-word-copy{flex-basis:calc(100% - 48px)}
   .inline-audio-player{margin-left:43px}
@@ -271,6 +263,13 @@
 .oral-drawn-words span{padding:9px 11px;border:1px solid #e5ebe3;border-radius:9px;background:#fff;color:#516254;font-size:13px}
 .oral-word-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:640px;margin:18px auto}
 .oral-word-picker .input{min-width:0}
+.oral-word-search{max-width:680px;display:flex;align-items:center;gap:9px;margin:18px auto 11px;padding-left:12px;color:#809084}
+.oral-word-search .input{flex:1;min-width:0}
+.oral-word-choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;max-height:38vh;overflow:auto;padding:2px;text-align:left}
+.oral-word-choice{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:12px;border:1px solid #e2e9e0;border-radius:12px;background:#fff;color:#34493a;text-align:left;cursor:pointer;transition:transform .16s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.oral-word-choice:hover,.oral-word-choice:focus-visible{transform:translateY(-2px);border-color:#9fc6a2;background:#f5faf3;box-shadow:0 8px 18px #27472d12;outline:none}
+.oral-word-choice b{font-size:17px;overflow-wrap:anywhere}
+.oral-word-choice small{color:#728476;font-size:11px}
 .result-incomplete{background:#fff7f5}
 .pdf-preview-backdrop{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:clamp(10px,3vw,30px);background:#132019aa;backdrop-filter:blur(4px)}
 .pdf-preview-modal{width:min(100%,1180px);height:min(92vh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce5da;border-radius:17px;background:#fff;box-shadow:0 26px 90px #07130b55}
