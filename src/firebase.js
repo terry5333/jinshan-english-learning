@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, GoogleAuthProvider, setPersistence, signInWithPopup, signOut } from 'firebase/auth';
 import { addDoc, collection, doc, getDoc, getFirestore, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const config = {
@@ -23,6 +23,7 @@ export async function signInWithGoogle() {
   if (!auth) throw new Error('Firebase 尚未設定，請先填寫 .env.local。');
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  await setPersistence(auth, browserLocalPersistence);
   return signInWithPopup(auth, provider);
 }
 export async function signOutUser() { if (auth) await signOut(auth); }

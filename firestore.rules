@@ -73,7 +73,11 @@ service cloud.firestore {
       // QR session IDs are unguessable capabilities; only get is public and documents contain no account credentials.
       allow get: if true;
       allow list: if isTeacher();
-      allow create, update, delete: if isTeacher();
+      allow create, delete: if isTeacher();
+      allow update: if isTeacher() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tabletConnected', 'tabletConnectedAt']) &&
+        request.resource.data.tabletConnected == true
+      );
     }
     match /oralResults/{resultId} {
       allow read: if isTeacher() || (signedIn() && resource.data.studentUid == request.auth.uid);

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ClipboardList, FileText, Gamepad2, GraduationCap, Headphones, Home, LogOut, Menu, Mic2, Plus, Search, Settings, ShieldCheck, Sparkles, Trophy, Users, Volume2, X, Check, Clock3, ArrowUpRight, MoreHorizontal, Play, Upload, UserRound, BarChart3 } from 'lucide-react';
-import { claimStaffInvite, getUserProfile, signInWithGoogle, signOutUser } from './firebase.js';
+import { auth, claimStaffInvite, getUserProfile, signInWithGoogle, signOutUser } from './firebase.js';
 import { AdminWorkspace, OralTabletPage, R2FileLink, SpeakingPractice, TeacherWorkspace, TestWorkspace, VocabPractice, WordGamePage } from './management.jsx';
 import { createRecord, updateRecord, useCollection } from './firestore.js';
 
@@ -65,6 +66,25 @@ function App() {
   const studentState = useCollection('students', role === 'admin' ? [] : staffClasses.length ? [['classId', 'in', staffClasses.slice(0, 30)]] : [], role === 'admin' || (role === 'teacher' && staffClasses.length > 0));
   const rankingState = useCollection('rankings', [['classId', '==', className]], Boolean(className));
   const visibleExams = role === 'admin' ? adminExams.data : role === 'teacher' ? staffExams.data : studentExams.data;
+
+  useEffect(() => {
+    if (portal === 'student' || !auth) return undefined;
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return;
+      if (!user) { setStaffProfile(null); return; }
+      try {
+        let profile = await getUserProfile(user.uid);
+        if (!profile) profile = await claimStaffInvite(user);
+        const expectedRole = portal === 'test' ? 'teacher' : portal;
+        if (active && profile?.role === expectedRole) {
+          setStaffProfile({ uid: user.uid, name: profile.displayName || user.displayName || user.email, email: user.email, classIds: profile.classIds || [] });
+          setRole(expectedRole);
+        } else if (active) setStaffProfile(null);
+      } catch { if (active) setStaffProfile(null); }
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [portal]);
 
   const notify = (message) => { setToast(message); window.setTimeout(() => setToast(''), 2600); };
   const openExam = (exam=null) => { setExamEditing(exam); setExamName(exam?.title||''); setExamDate(exam?.date?.toDate?exam.date.toDate().toISOString().slice(0,10):exam?.date||new Date().toISOString().slice(0,10)); setExamType(exam?.kind||'單字'); setExamTime(exam?.time||''); setExamScope(exam?.scope||''); setExamClasses(exam?.classIds||[]); setModal('exam'); };
