@@ -178,7 +178,7 @@ function TeacherOralControl({classes,content}) {
   const students=useCollection('students',classId?[['classId','==',classId]]:[],Boolean(classId));
   const results=useCollection('oralResults',classId?[['classId','==',classId]]:[],mode==='results'&&Boolean(classId));
   const {data:session,loading:sessionLoading,error:sessionError}=useDocument('oralSessions',sessionId,Boolean(sessionId));
-  const sessionResults=useCollection('oralResults',session&&sessionId?[['sessionId','==',sessionId]]:[],mode==='start'&&Boolean(session&&sessionId));
+  const sessionResults=useCollection('oralResults',session&&sessionId?[['sessionId','==',sessionId],['classId','==',session.classId]]:[],mode==='start'&&Boolean(session&&sessionId));
   const currentStudent=students.data.find((student)=>student.id===session?.studentId);
   const currentStudentName=currentStudent?.name||session?.studentName||(session?.seat?`${session.seat} 號學生`:'學生');
   useEffect(()=>{if(sessionId)window.localStorage.setItem('jinshan-oral-session-id',sessionId);else window.localStorage.removeItem('jinshan-oral-session-id')},[sessionId]);
